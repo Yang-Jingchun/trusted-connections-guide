@@ -918,7 +918,12 @@ button:focus:not(:focus-visible),summary:focus:not(:focus-visible){outline:none}
 .qpane .ql{margin-top:0}
 /* Back: a small pill in the same light purple as a chosen answer, white text and an arrow */
 .qback{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:12px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--nova);color:#fff;font-size:15px;font-weight:700}
-.qlink{display:inline-flex;align-items:center;gap:4px;justify-self:start;min-height:44px;background:none;border:0;padding:10px 12px 10px 0;font-size:15px;font-weight:600;color:var(--text-2)}
+/* on her answer, Back sits top left above the card, as on the other steps */
+.qstep>.qback{margin:0 0 4px}
+/* her answer in peach, set apart from the white answer buttons */
+#qres .result{background:var(--dawn);box-shadow:none}
+/* the step's question and its lead line read as one block: tighter leading, closer together */
+#sbody .band h2{line-height:1.08;margin:0 0 8px}
 .qwhy{font-size:15px;line-height:1.45;color:var(--raven);margin:-4px 0 12px}
 /* on a real phone: the page fills the whole screen. The strip under the phone's clock follows the page
    (clear over the coloured top, white once the page scrolls), and the white tab bar runs to the bottom edge */
@@ -1237,7 +1242,7 @@ function wireQuiz(){
         <div class="opts${cls}">${opts.map((x,i)=>`<button class="opt${val(id)===i?" on":""}" data-q="${id}" data-v="${i}">${x}</button>`).join("")}</div>
         ${k>0?back:""}</div>`;
       $("qres").innerHTML="";quizDraft=null;}
-    else{box.innerHTML="";result();}
+    else{box.innerHTML=back;result();}
     box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>pick(b));
     q.parentElement.querySelectorAll("[data-qback]").forEach(b=>b.onclick=()=>{k=Math.min(k,steps().length)-1;show(-1)});
     if(RM()||!dir)return;
@@ -1255,7 +1260,7 @@ function wireQuiz(){
       next==="book"?""
       :next==="remind"?`<button class="btn2 wide" data-cal>${ic("cal")}Remind me later</button>`
       // under 40: nothing to book yet, so she can pass the card to a woman who is 40 or older
-      :next==="pass"?`<p class="passq">Know a woman 40 or older? Send her this card so she can check too.</p><button class="btn2 wide" data-qpass>${ic("send")}Send the Pass-It-On card</button>`:""}<button class="qlink" data-qback>${ic("back",18)}Change my answers</button></div>${next==="book"?`<div id="ins">${insHTML()}</div>`:""}`;
+      :next==="pass"?`<p class="passq">Know a woman 40 or older? Send her this card so she can check too.</p><button class="btn2 wide" data-qpass>${ic("send")}Send the Pass-It-On card</button>`:""}</div>${next==="book"?`<div id="ins">${insHTML()}</div>`:""}`;
     $("qres").querySelectorAll("[data-qback]").forEach(b=>b.onclick=()=>{k=steps().length-1;show(-1)});
     // the footer "Talk with Rosa" sends her answers along, insurance included
     quizDraft=next==="book"?DRAFT.quiz(a,l,f,n):null;
