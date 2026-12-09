@@ -909,8 +909,8 @@ button:focus:not(:focus-visible),summary:focus:not(:focus-visible){outline:none}
 .org small{font-size:14px;color:var(--text-2)}
 .ins-acts{display:grid;gap:10px;margin-top:16px}
 .ins-acts .btn,.ins-acts .btn2{width:100%}
-/* a chosen answer: plain peach, no edge, so it stays light on the yellow */
-.quiz .opt.on{background:var(--dawn);border-color:var(--dawn);color:var(--raven)}
+/* a chosen answer: the light purple of the path line, no edge, so it stands out on the yellow without being heavy */
+.quiz .opt.on{background:var(--nova);border-color:var(--nova);color:var(--raven)}
 /* on a real phone: the page fills the whole screen. The strip under the phone's clock follows the page
    (clear over the coloured top, white once the page scrolls), and the white tab bar runs to the bottom edge */
 @media (max-width:500px){
@@ -1058,7 +1058,7 @@ const COMMUNITY=[
  {by:"a woman in Arvin",q:"Do I need papers to get screened?",st:0,n:9,ans:[["rosa","Every Woman Counts does not ask about immigration status."]]}
 ];
 const AGES=["Under 40","40 to 49","50 to 74","75 or older"];
-const LAST=["Never","In the last year","1 to 2 years ago","More than 2 years ago","Not sure"];
+const LAST=["Never","In the last year","1 to 2 years ago","Over 2 years ago","Not sure"];
 const FAM=["Yes","No","Not sure"];
 const INS=["Yes, a health plan","Medi-Cal","No","Not sure"],INS_SUM=["A health plan","Medi-Cal","No insurance","Not sure"];
 const INS_A=[["Use your health plan","It covers a mammogram every 2 years, at no cost to you."],
