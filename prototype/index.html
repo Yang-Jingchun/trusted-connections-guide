@@ -896,24 +896,19 @@ button:focus:not(:focus-visible),summary:focus:not(:focus-visible){outline:none}
 .rosafoot svg{flex:none;color:var(--text-2)}
 /* insurance, the same question the clinic screen asks: only when she should book, right under her answer.
    The way to book appears once she answers or skips, so the cost is clear before she goes on */
-.ins{border-radius:20px;background:var(--pearl);padding:18px;margin-top:12px;box-shadow:0 2px 10px rgba(25,25,25,.06)}
-.ins-k{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--text-2);margin:0}
-.ins-k img{height:22px;width:auto}
-.ins h3{font-family:var(--font-display);font-weight:400;font-size:24px;line-height:1.2;margin:6px 0 0}
-.ins .why{font-size:15px;line-height:1.45;color:var(--text-2);margin:6px 0 0}
-.ins .opts{margin-top:16px}
-.ins .opt{font-size:16px;line-height:1.25}
-.ins .skipq{display:block;margin:8px auto 0;background:none;border:0;padding:10px 12px;font-size:15px;font-weight:700;color:var(--act-ink);text-decoration:underline;text-underline-offset:4px}
-.ins-sum{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:15px;color:var(--text-2);margin:0}
-.ins-sum b{color:var(--raven);font-weight:700}
-.ins-sum button{background:none;border:0;padding:6px 0;font-size:15px;font-weight:700;color:var(--act-ink);text-decoration:underline;text-underline-offset:4px}
-.ins-a h4{font-family:var(--font-display);font-weight:400;font-size:24px;line-height:1.2;margin:12px 0 0}
-.ins-a p{font-size:16px;line-height:1.5;margin:6px 0 0}
-.org{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 12px 12px 16px;border-radius:16px;background:var(--sand)}
-.org span{flex:1;font-size:15px;line-height:1.35}
-.org b{display:block;font-size:16px}
-.org a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--pearl);color:var(--act-ink);border:2px solid var(--act);font-weight:700;font-size:15px;text-decoration:none}
-.ins .btn{width:100%;margin-top:16px}
+.qins{margin-top:8px}
+.ins{border-radius:20px;background:var(--pearl);padding:18px;margin-top:16px;box-shadow:0 2px 10px rgba(25,25,25,.06)}
+.ins h4{font-family:var(--font-display);font-weight:400;font-size:24px;line-height:1.2;margin:0}
+.ins p{font-size:16px;line-height:1.5;margin:6px 0 0}
+/* Links for Life: the whole row is the phone link, in the calm navy of the page, so it never looks like the booking button */
+.org{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--sand);color:var(--raven);text-decoration:none}
+.org i{width:44px;height:44px;border-radius:50%;background:var(--nightfall);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.org span{display:flex;flex-direction:column}
+.org b{font-size:15px;font-weight:700}
+.org em{font-style:normal;font-size:22px;font-weight:700;color:var(--nightfall);font-variant-numeric:tabular-nums;line-height:1.25}
+.org small{font-size:14px;color:var(--text-2)}
+.ins-acts{display:grid;gap:10px;margin-top:16px}
+.ins-acts .btn,.ins-acts .btn2{width:100%}
 /* on a real phone: the page fills the whole screen. The strip under the phone's clock follows the page
    (clear over the coloured top, white once the page scrolls), and the white tab bar runs to the bottom edge */
 @media (max-width:500px){
@@ -1214,9 +1209,9 @@ let ready=store.get("tc10-ready",[]);let quizDraft=null;
 
 /* version A: one page */
 function quizHTML(){return `<div class="quiz" id="quiz">
-  <div class="ql"><span>1</span>How old are you?</div><div class="opts">${AGES.map((a,i)=>`<button class="opt" data-age="${i}">${a}</button>`).join("")}</div>
-  <div class="ql"><span>2</span>Has your mother, sister or daughter had breast cancer?</div><div class="opts three">${FAM.map((a,i)=>`<button class="opt" data-fam="${i}">${a}</button>`).join("")}</div>
-  <div class="ql" id="qlLast"><span>3</span>When was your last mammogram?</div><div class="opts" id="qoLast">${LAST.map((a,i)=>`<button class="opt" data-last="${i}">${a}</button>`).join("")}</div></div><div id="qres"></div>`}
+  <div class="ql" id="qlAge">How old are you?</div><div class="opts">${AGES.map((a,i)=>`<button class="opt" data-age="${i}">${a}</button>`).join("")}</div>
+  <div class="ql" id="qlFam">Has your mother, sister or daughter had breast cancer?</div><div class="opts three">${FAM.map((a,i)=>`<button class="opt" data-fam="${i}">${a}</button>`).join("")}</div>
+  <div class="ql" id="qlLast">When was your last mammogram?</div><div class="opts" id="qoLast">${LAST.map((a,i)=>`<button class="opt" data-last="${i}">${a}</button>`).join("")}</div></div><div id="qres"></div>`}
 function wireQuiz(){
   // n: insurance answer, null = not asked yet, -1 = skipped
   let a=null,l=null,f=null,n=null;const q=$("quiz");if(!q)return;
@@ -1232,7 +1227,7 @@ function wireQuiz(){
       next==="book"?""
       :next==="remind"?`<button class="btn2 wide" data-cal>${ic("cal")}Remind me later</button>`
       // under 40: nothing to book yet, so she can pass the card to a woman who is 40 or older
-      :next==="pass"?`<p class="passq">Know a woman 40 or older? Send her this card so she can check too.</p><button class="btn2 wide" data-qpass>${ic("send")}Send the Pass-It-On card</button>`:""}</div>${next==="book"?`<div class="ins" id="ins">${insHTML()}</div>`:""}`;
+      :next==="pass"?`<p class="passq">Know a woman 40 or older? Send her this card so she can check too.</p><button class="btn2 wide" data-qpass>${ic("send")}Send the Pass-It-On card</button>`:""}</div>${next==="book"?`<div id="ins">${insHTML()}</div>`:""}`;
     // the footer "Talk with Rosa" now sends her answers along, insurance included
     quizDraft=next==="book"?DRAFT.quiz(a,l,f,n):null;
     if(next==="book")wireIns();
@@ -1240,30 +1235,43 @@ function wireQuiz(){
     $("qres").querySelectorAll("[data-qrosa]").forEach(b=>b.onclick=()=>openRosa(next==="book"?DRAFT.quiz(a,l,f,n):DRAFT.talk));
     $("qres").querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>toast("Added to your calendar"));
     $("qres").querySelectorAll("[data-qpass]").forEach(b=>b.onclick=openPass);};
-  // the question, or her answer with what it means for the cost, then the way to book
-  const insHTML=()=>n===null
-    ?`<p class="ins-k"><img src="${A}stage-icons/info-insurance-tight.png" alt="">One more question</p><h3>Do you have health insurance?</h3>
-      <p class="why">We ask so we can tell you who pays for it. Your answer is not saved.</p>
-      <div class="opts">${INS.map((x,i)=>`<button class="opt" data-ins="${i}">${x}</button>`).join("")}</div>
-      <button class="skipq" data-ins="-1">Skip this question</button>`
-    :`<p class="ins-sum"><span>${n<0?"You skipped the insurance question.":`Insurance: <b>${INS_SUM[n]}</b>`}</span><button data-inschange>Change</button></p>
-      ${n>=0?`<div class="ins-a"><h4>${INS_A[n][0]}</h4><p>${INS_A[n][1]}</p></div>`:""}
-      ${n===2?`<div class="org"><span><b>Links for Life</b>661-322-5601</span><a href="tel:+16613225601">${ic("phone",18)}Call</a></div>`:""}
-      <button class="btn" data-qbook>${ic("cal")}Book my mammogram</button>`;
-  // the card grows or shrinks to its new height instead of jumping, and the new content fades in
+  // insurance is asked like the other questions, right under "Yes, it's time"; to change it she taps another answer
+  const insHTML=()=>`<div class="quiz qins"><div class="ql" id="qlIns">Do you have health insurance?</div>
+      <div class="opts">${INS.map((x,i)=>`<button class="opt${n===i?" on":""}" data-ins="${i}">${x}</button>`).join("")}</div></div>
+      <div id="insA">${insAHTML()}</div>`;
+  // what her answer means for the cost, then the 2 actions, as on the clinic screen
+  const insAHTML=()=>n===null?"":`<div class="ins"><h4>${INS_A[n][0]}</h4><p>${INS_A[n][1]}</p>
+      ${n===2?`<a class="org" href="tel:+16613225601"><i>${ic("phone",20)}</i><span><b>Links for Life</b><em>661-322-5601</em><small>Tap to call</small></span></a>`:""}
+      <div class="ins-acts"><button class="btn" data-qbook>${ic("cal")}Book my mammogram</button><button class="btn2" data-qrosa>${ic("msg")}Talk to a health worker</button></div></div>`;
   const wireIns=()=>{const box=$("ins");if(!box)return;
     box.querySelectorAll("[data-ins]").forEach(b=>b.onclick=()=>setIns(+b.dataset.ins));
-    box.querySelectorAll("[data-inschange]").forEach(b=>b.onclick=()=>setIns(null));
-    box.querySelectorAll("[data-qbook]").forEach(b=>b.onclick=()=>openStage(1));};
-  const setIns=v=>{const box=$("ins"),h0=box.offsetHeight;n=v;box.innerHTML=insHTML();wireIns();
-    quizDraft=quizDraft&&DRAFT.quiz(a,l,f,n);
-    if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    box.querySelectorAll("[data-qbook]").forEach(b=>b.onclick=()=>openStage(1));
+    box.querySelectorAll("[data-qrosa]").forEach(b=>b.onclick=()=>openRosa(DRAFT.quiz(a,l,f,n)));};
+  // the answer card grows to its new height instead of jumping, and the new content fades in
+  const setIns=v=>{const box=$("insA"),h0=box.offsetHeight;n=v;
+    $("ins").querySelectorAll("[data-ins]").forEach(b=>b.classList.toggle("on",+b.dataset.ins===n));
+    box.innerHTML=insAHTML();wireIns();quizDraft=DRAFT.quiz(a,l,f,n);glide(box.firstElementChild);
+    if(RM())return;
     const h1=box.offsetHeight,G="cubic-bezier(.32,.72,0,1)";box.style.overflow="hidden";
     box.animate([{height:h0+"px"},{height:h1+"px"}],{duration:380,easing:G}).onfinish=()=>{box.style.overflow=""};
-    [...box.children].forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:300,delay:60+i*40,easing:G,fill:"backwards"}));};
-  q.querySelectorAll("[data-age]").forEach(b=>b.onclick=()=>{a=+b.dataset.age;upd()});
-  q.querySelectorAll("[data-last]").forEach(b=>b.onclick=()=>{l=+b.dataset.last;upd()});
-  q.querySelectorAll("[data-fam]").forEach(b=>b.onclick=()=>{f=+b.dataset.fam;upd()});
+    box.firstElementChild&&[...box.firstElementChild.children].forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:300,delay:60+i*40,easing:G,fill:"backwards"}));};
+  // after each answer the page moves on by itself to the next thing she hasn't answered, or to her answer
+  const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // if what comes next is already in full view, the page stays still
+  const glide=(el,end=el)=>{const b=$("sbody");if(!el||!b)return;
+    setTimeout(()=>{const bt=b.getBoundingClientRect().top,r0=el.getBoundingClientRect().top-bt,r1=end.getBoundingClientRect().bottom-bt;
+      if(r0>=8&&r1<=b.clientHeight-8)return;
+      const to=Math.min(b.scrollHeight-b.clientHeight,r0+b.scrollTop-16),from=b.scrollTop,d=to-from;
+      if(Math.abs(d)<4)return;if(RM()){b.scrollTop=to;return}
+      const t0=performance.now(),D=Math.min(620,300+Math.abs(d)*.6),step=t=>{const p=Math.min(1,(t-t0)/D);b.scrollTop=from+d*(1-Math.pow(1-p,3));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);},180);};
+  const nextUp=after=>{const order=[["age",()=>a!==null,"qlAge"],["fam",()=>f!==null,"qlFam"],["last",()=>l!==null||a===0||a===3,"qlLast"]];
+    const i=order.findIndex(o=>o[0]===after);
+    if(!(after==="age"&&a===3))for(const o of order.slice(i+1))if(!o[1]())return [$(o[2]),$(o[2]).nextElementSibling];
+    // her answer, with the insurance question under it when she should book
+    const r=document.querySelector("#qres .result"),iq=document.querySelector("#ins .opts");return [r,iq||r];};
+  q.querySelectorAll("[data-age]").forEach(b=>b.onclick=()=>{a=+b.dataset.age;upd();glide(...nextUp("age"))});
+  q.querySelectorAll("[data-last]").forEach(b=>b.onclick=()=>{l=+b.dataset.last;upd();glide(...nextUp("last"))});
+  q.querySelectorAll("[data-fam]").forEach(b=>b.onclick=()=>{f=+b.dataset.fam;upd();glide(...nextUp("fam"))});
 }
 function renderPageStage(){
   const s=STAGES[cur],nx=STAGES[cur+1];
