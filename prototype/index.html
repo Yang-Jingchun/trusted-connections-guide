@@ -910,14 +910,26 @@ button:focus:not(:focus-visible),summary:focus:not(:focus-visible){outline:none}
 .org small{font-size:14px;color:var(--text-2)}
 .ins-acts{display:grid;gap:10px;margin-top:16px}
 .ins-acts .btn,.ins-acts .btn2{width:100%}
-/* a chosen answer: the light purple of the path line with white text, no edge (Jason's call; white on Nova is about 2.1:1) */
-.quiz .opt.on{background:var(--nova);border-color:var(--nova);color:#fff}
+/* a chosen answer: the bright purple (Neura) with white text, about 5.9:1 */
+.quiz .opt{transition:background-color 180ms ease-out,border-color 180ms ease-out,color 180ms ease-out,transform 120ms ease-out}
+.quiz .opt:active{transform:scale(.97)}
+.quiz .opt.on{background:var(--neura);border-color:var(--neura);color:#fff}
 /* one question at a time: a small "Question 2 of 3", the question as the strongest line, the answers, then a quiet Back */
 .qstep{padding-top:8px}
 .qof{font-size:14px;line-height:1.3;color:var(--text-2);margin:0 0 4px}
 .qpane .ql{margin-top:0}
-/* Back: a small pill in Arroyo, a quiet neutral, so it never looks like a chosen (purple) or open (white) answer */
-.qback{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:12px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--arroyo);color:var(--raven);font-size:15px;font-weight:700}
+/* Back: a small light-purple pill (Nova), apart from the bright purple of a chosen answer */
+.qback{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:12px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--nova);color:#fff;font-size:15px;font-weight:700;transition:transform 120ms ease-out}
+.qback:active{transform:scale(.96)}
+/* still worried after the answer: 3 common worries, each scrolls down to its answer on this page and opens it */
+.sec-t+.evr{border-top:0}
+.worry{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.worry p{font-size:15px;margin:0 0 10px;color:var(--raven)}
+.worry div{display:flex;flex-wrap:wrap;gap:8px}
+.worry button{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 16px;border:0;border-radius:999px;background:var(--sand);color:var(--raven);font-size:15px;font-weight:600}
+.worry button svg{transform:rotate(90deg)}
+.faq details.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%,30%{background:var(--dawn)}100%{background:transparent}}
 /* on her answer, Back sits top left above the card, as on the other steps */
 .qstep>.qback{margin:0 0 4px}
 /* her answer in peach, set apart from the white answer buttons */
@@ -1079,6 +1091,8 @@ const INS_A=[["Use your health plan","It covers a mammogram every 2 years, at no
   ["Use your Medi-Cal","It covers a mammogram every 2 years, at no cost to you."],
   ["You can get one for free","Links for Life, a group in Bakersfield, gives free mammograms to women with no insurance."],
   ["Check your insurance card","It has your plan’s name on it. If you don’t have one, Links for Life gives free mammograms."]];
+// worries most women raise, shown under her answer; each one is a question in "Worried about something?" below
+const WORRY=["Does it hurt?","Do I need papers?","Why go if I feel fine?"];
 const INS_SAY=["I have a health plan.","I have Medi-Cal.","I don’t have insurance.","I’m not sure about my insurance."];
 function verdict(a,l,f){
   // [answer to "Am I due?", why, next action]
@@ -1220,7 +1234,8 @@ function openRosa(msg){
   $("rosaSend").onclick=()=>{closeSheet();toast("Opens Messages to Rosa")};
   $("rosaCall").onclick=()=>{closeSheet();toast("Calls Rosa")};
 }
-function eventHTML(e){return `<div class="event"><b class="et">${e.t}</b><div class="erow"><div class="date">${e.m}<b>${e.d}</b></div><div class="ewhere"><span>${e.w}</span><span>${e.p}</span></div></div><button class="btn2 sm" data-cal>${ic("cal",18)}Add to calendar</button></div>`}
+// one event row everywhere, the same as the list on Home: date block, what, when, where, round calendar button
+function eventHTML(e){return `<div class="evr"><div class="dt"><span>${e.m}</span><b>${e.d}</b></div><div class="ei"><b>${e.t}</b><span>${e.w}</span><span>${e.p}</span></div><button class="addcal" data-cal aria-label="Add ${e.t} to your calendar">${ic("cal",20)}</button></div>`}
 let ready=store.get("tc10-ready",[]);let quizDraft=null;
 
 /* version A: one page */
@@ -1235,7 +1250,7 @@ function wireQuiz(){
   const Q={age:["How old are you?",AGES,""],fam:["Has your mother, sister or daughter had breast cancer?",FAM," three"],last:["When was your last mammogram?",LAST,""]};
   const val=id=>({age:a,fam:f,last:l})[id];
   const back=`<button class="qback" data-qback>${ic("left",18)}Back</button>`;
-  const show=dir=>{const S=steps(),box=$("qstep"),h0=box.offsetHeight;
+  const show=(dir,h0=$("qstep").offsetHeight)=>{const S=steps(),box=$("qstep");
     if(k<S.length){const id=S[k],[lab,opts,cls]=Q[id];
       // a small "2 of 3" over the question, the question itself strongest, Back as a quiet button under the answers
       box.innerHTML=`<div class="qpane"><p class="qof">Question ${k+1} of ${S.length}</p><div class="ql">${lab}</div>
@@ -1244,16 +1259,28 @@ function wireQuiz(){
       $("qres").innerHTML="";quizDraft=null;}
     else{box.innerHTML=back;result();}
     box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>pick(b));
-    q.parentElement.querySelectorAll("[data-qback]").forEach(b=>b.onclick=()=>{k=Math.min(k,steps().length)-1;show(-1)});
+    q.parentElement.querySelectorAll("[data-qback]").forEach(b=>b.onclick=()=>leave(-1,()=>{k=Math.min(k,steps().length)-1}));
     if(RM()||!dir)return;
-    // the next question slides in from the right (Back: from the left), fast and settling softly
+    // the new question slides in from the right (Back: from the left) and the box eases to its new height
+    const h1=box.offsetHeight;
+    if(Math.abs(h1-h0)>1){box.style.overflow="hidden";box.animate([{height:h0+"px"},{height:h1+"px"}],{duration:320,easing:G}).onfinish=()=>{box.style.overflow=""};}
     const pane=box.querySelector(".qpane");
-    if(pane)pane.animate([{opacity:0,transform:`translateX(${dir*48}px)`},{opacity:1,transform:"none"}],{duration:280,easing:G});
-    const r=$("qres").firstElementChild;if(r&&k>=S.length)[...$("qres").children].forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:340,delay:i*60,easing:G,fill:"backwards"}));};
+    if(pane)pane.animate([{opacity:0,transform:`translateX(${dir*40}px)`},{opacity:1,transform:"none"}],{duration:320,easing:G});
+    // her answer and what follows slide in the same way, one after another
+    if(k>=S.length)[...$("qres").children].forEach((c,i)=>c.animate([{opacity:0,transform:`translateX(${dir*40}px)`},{opacity:1,transform:"none"}],{duration:340,delay:i*70,easing:G,fill:"backwards"}));};
+  // the question on screen slides out the other way first; a new tap during that just takes over
+  let pend=0,out=null;
+  const leave=(dir,change)=>{clearTimeout(pend);out&&out.cancel();
+    const box=$("qstep"),h0=box.offsetHeight,cur2=box.querySelector(".qpane")||$("qres").firstElementChild;
+    const go=()=>{change();show(dir,h0)};
+    if(RM()||!cur2){go();return}
+    out=cur2.animate([{opacity:1,transform:"none"},{opacity:0,transform:`translateX(${-dir*40}px)`}],{duration:170,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+    out.onfinish=()=>{out=null;go()};};
   // her choice lights up first, then the next question comes in
+  // her choice lights up at once, then the question moves on
   const pick=b=>{const id=b.dataset.q,v=+b.dataset.v;if(id==="age")a=v;else if(id==="fam")f=v;else l=v;
     b.parentElement.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b));
-    setTimeout(()=>{k++;show(1)},RM()?0:160);};
+    clearTimeout(pend);pend=setTimeout(()=>leave(1,()=>{k++}),RM()?0:140);};
   const result=()=>{const[t,p,next]=verdict(a,l,f);
     if(!isDone("discover"))setDone("discover",true);
     $("qres").innerHTML=`<div class="result"><span class="lbl">Do I need one?</span><b>${t}</b><p>${p}</p>${
@@ -1275,11 +1302,14 @@ function wireQuiz(){
   // what her answer means for the cost, then the 2 actions, as on the clinic screen
   const insAHTML=()=>n===null?"":`<div class="ins"><h4>${INS_A[n][0]}</h4><p>${INS_A[n][1]}</p>
       ${n===2?`<a class="org" href="tel:+16613225601"><i>${ic("phone",20)}</i><span><b>Links for Life</b><em>661-322-5601</em><small>Tap to call</small></span></a>`:""}
-      <div class="ins-acts"><button class="btn" data-qbook>${ic("cal")}Book my mammogram</button><button class="btn2" data-qrosa>${ic("msg")}Talk to a health worker</button></div></div>`;
+      <div class="ins-acts"><button class="btn" data-qbook>${ic("cal")}Book my mammogram</button><button class="btn2" data-qrosa>${ic("msg")}Talk to a health worker</button></div>
+      <div class="worry"><p>Still worried? Other women asked:</p><div>${WORRY.map(w=>`<button data-worry="${esc(w)}">${w}${ic("chev",16)}</button>`).join("")}</div></div></div>`;
   const wireIns=()=>{const box=$("ins");if(!box)return;
     box.querySelectorAll("[data-ins]").forEach(b=>b.onclick=()=>setIns(+b.dataset.ins));
     box.querySelectorAll("[data-qbook]").forEach(b=>b.onclick=()=>openStage(1));
-    box.querySelectorAll("[data-qrosa]").forEach(b=>b.onclick=()=>openRosa(DRAFT.quiz(a,l,f,n)));};
+    box.querySelectorAll("[data-qrosa]").forEach(b=>b.onclick=()=>openRosa(DRAFT.quiz(a,l,f,n)));
+    box.querySelectorAll("[data-worry]").forEach(b=>b.onclick=()=>{const d=[...document.querySelectorAll("#sbody .faq details")].find(x=>x.querySelector("summary").textContent.trim()===b.dataset.worry);
+      if(!d)return;d.open=true;glide(d);d.classList.remove("flash");void d.offsetWidth;d.classList.add("flash");});};
   // the answer card grows to its new height instead of jumping, and the new content fades in
   const setIns=v=>{const box=$("insA"),h0=box.offsetHeight;n=v;
     $("ins").querySelectorAll("[data-ins]").forEach(b=>b.classList.toggle("on",+b.dataset.ins===n));
