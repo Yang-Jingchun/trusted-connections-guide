@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community garden wall screen</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+/* Community garden: a 65-inch landscape touch screen on a wall (church hall, then clinic lobby).
+   Screen pixels are 1920 x 1080 for 143.9 x 80.9 cm, so 1 cm is about 13.3 px.
+   Mounted with the bottom edge at 90 cm and the top at 171 cm: the total sits at a standing woman's eye level,
+   the QR code sits in the band everyone can reach, including from a wheelchair (up to 122 cm). */
+:root{
+  --pearl:#FFFFFF;--sand:#F4F1EC;--raven:#191919;--dawn:#FCE9DA;--arroyo:#ECE8CD;
+  --nightfall:#1D2567;--nova:#9FAFF8;--solara:#F0FDB5;--light:#D6DCFC;--grey:#6A6A6A;
+  --serif:Georgia,"Songti SC",serif;
+  --sans:"Helvetica Neue",Helvetica,"PingFang SC",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#E9E5DF;font-family:var(--sans);color:var(--raven);display:flex;align-items:center;justify-content:center;gap:48px;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid var(--nightfall);outline-offset:4px}
+
+/* the physical screen: dark bezel, scaled to fit the browser */
+.tv{padding:calc(20px * var(--k));background:#1E1E1E;border-radius:calc(22px * var(--k));box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.wrap{width:calc(1920px * var(--k));height:calc(1080px * var(--k));overflow:hidden;border-radius:calc(6px * var(--k))}
+.screen{width:1920px;height:1080px;transform:scale(var(--k));transform-origin:0 0;background:var(--pearl);position:relative;display:flex;overflow:hidden}
+body.wall .tv{display:none}
+.wallview{display:none}
+body.wall .wallview{display:block}
+
+/* left: the pile of flowers, swiped with a finger */
+.garden{position:relative;width:1340px;height:1080px;touch-action:none;cursor:grab}
+.garden:active{cursor:grabbing}
+.garden canvas{display:block}
+.pill{position:absolute;left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;border:0;border-radius:999px;background:var(--nightfall);color:var(--pearl);
+  font-size:30px;font-weight:700;padding:18px 34px;display:flex;align-items:center;gap:14px;transition:opacity 300ms var(--ease),transform 300ms var(--ease)}
+.pill.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.pill svg{width:34px;height:34px}
+#hint{bottom:56px}
+#newer{top:36px}
+
+/* right: totals at eye level, QR code low enough for everyone to reach */
+.panel{width:580px;height:1080px;background:var(--dawn);display:flex;flex-direction:column;align-items:center;padding:96px 56px 56px;text-align:center}
+.panel .lbl{font-size:30px}
+.panel .total{font-family:var(--serif);font-size:170px;line-height:1;color:var(--nightfall);font-variant-numeric:tabular-nums;margin:8px 0 6px}
+.counts{display:flex;gap:36px;margin-top:26px;font-size:26px}
+.counts span{display:flex;align-items:center;gap:10px}
+.counts b{font-weight:700;font-variant-numeric:tabular-nums}
+.qrcard{margin-top:auto;background:var(--pearl);border-radius:28px;padding:30px 30px 26px;width:100%}
+.qrcard .qr{width:250px;height:250px;margin:0 auto}
+.qrcard .qr svg{width:100%;height:100%;display:block}
+.qrcard .cta{font-size:38px;font-weight:700;color:var(--nightfall);margin-top:18px}
+.qrcard .fine{font-size:22px;color:var(--grey);margin-top:6px}
+
+/* side panel for reviewers, outside the screen */
+.side{width:300px;font-size:14px;line-height:1.5}
+.side h2{font-family:var(--serif);font-weight:400;font-size:22px;margin:0 0 8px}
+.side p{margin:0 0 12px}
+.side .seg{display:flex;flex-direction:column;gap:6px;margin:8px 0 16px}
+.side .seg button{border:1px solid var(--arroyo);background:var(--pearl);border-radius:10px;padding:8px 12px;text-align:left;font-size:13.5px}
+.side .seg button[aria-pressed="true"]{background:var(--nightfall);color:var(--pearl);border-color:var(--nightfall)}
+@media (max-width:1100px){.side{display:none}}
+
+.wallview svg{display:block;width:min(calc(100vw - 420px),calc((100vh - 80px) * 1.43));height:auto}
+@media (max-width:1100px){.wallview svg{width:calc(100vw - 40px)}}
+@media (prefers-reduced-motion:reduce){.pill{transition:none}}
+</style>
+</head>
+<body>
+<div class="tv" id="tv">
+  <div class="wrap"><div class="screen">
+    <div class="garden" id="garden">
+      <canvas id="cv" width="1340" height="1080" aria-label="社区花园：每朵花是一个人"></canvas>
+      <button class="pill" id="newer" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>新的花落下来了</button>
+      <div class="pill" id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.8-2.4L4.6 15a1.6 1.6 0 0 1 2.4-2.1L9 15"/></svg>用手指往下滑，看看大家的花</div>
+    </div>
+    <div class="panel">
+      <div class="lbl">已经有</div>
+      <div class="total" id="total">0</div>
+      <div class="lbl">人放了花</div>
+      <div class="counts">
+        <span><svg width="34" height="34" viewBox="-50 -50 100 100" id="icL"></svg><b id="nL">0</b> 来了解</span>
+        <span><svg width="34" height="34" viewBox="-50 -50 100 100" id="icD"></svg><b id="nD">0</b> 做了检查</span>
+      </div>
+      <div class="qrcard">
+        <div class="qr" id="qr"></div>
+        <div class="cta">扫一下，放一朵花</div>
+        <div class="fine">不用登录，不记名字</div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<div class="wallview" aria-label="装在墙上的样子">
+  <svg viewBox="0 0 1200 700" font-family="Helvetica Neue, PingFang SC, Arial, sans-serif">
+    <rect x="0" y="0" width="1200" height="660" fill="#F4F1EC"/>
+    <rect x="0" y="660" width="1200" height="40" fill="#DCD6CC"/>
+    <g id="wallTv"></g>
+  </svg>
+</div>
+
+<aside class="side">
+  <h2>墙上的大屏幕</h2>
+  <p>65 寸横放的触摸屏，装在教会大厅的墙上，之后放到诊所大厅。用手指或鼠标上下拖动花园。</p>
+  <div class="seg" role="group" aria-label="看哪一个">
+    <button type="button" data-view="tv" aria-pressed="true">屏幕</button>
+    <button type="button" data-view="wall" aria-pressed="false">装在墙上的样子</button>
+  </div>
+  <p><b>模拟后台收到的消息</b></p>
+  <div class="seg">
+    <button type="button" id="sChurch">教会里有人扫码（浅色）</button>
+    <button type="button" id="sClinic">诊所里有人做了检查（深色）</button>
+    <button type="button" id="sMine">她自己的花（落下时亮一下）</button>
+    <button type="button" id="sMany">一下来了 20 个人</button>
+  </div>
+  <p>花一直往上堆，最新的在最上面。左边每 100 人一格，横线分开每个时间段。</p>
+</aside>
+
+<script>
+const NIGHT="#1D2567",NOVA="#9FAFF8",LIGHT="#D6DCFC",DAWN="#FCE9DA",SOLARA="#F0FDB5",PEARL="#FFFFFF",GREY="#6A6A6A";
+const W=1340,H=1080,FS=92,GAP=104,ROW=70,HEAD=150,LEFT=96;
+const PER=Math.floor((W-LEFT-24)/GAP);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* fit the screen to the browser */
+function fit(){const side=innerWidth>1100?348:0;const k=Math.min((innerWidth-side-80)/1960,(innerHeight-80)/1120);document.documentElement.style.setProperty("--k",k.toFixed(4));}
+addEventListener("resize",fit);fit();
+
+/* seeded random so the history pile looks the same every load */
+const rnd=k=>{let x=(k+1)*2654435761%4294967296;x=Math.imul(x^(x>>>13),1274126177)>>>0;return (x%1000)/1000;};
+
+/* flower sprites */
+function petals(dark){return [0,72,144,216,288].map(a=>`<ellipse cy="-24" rx="15" ry="23" transform="rotate(${a})" fill="${dark?NIGHT:LIGHT}" stroke="${dark?NIGHT:NOVA}" stroke-width="3"/>`).join("")+`<circle r="12" fill="${DAWN}"/>`;}
+icL.innerHTML=petals(false);icD.innerHTML=petals(true);
+function sprite(dark){const c=document.createElement("canvas");c.width=c.height=FS*2;const x=c.getContext("2d");x.scale(FS*2/100,FS*2/100);x.translate(50,50);
+  for(const a of [0,72,144,216,288]){x.save();x.rotate(a*Math.PI/180);x.beginPath();x.ellipse(0,-24,15,23,0,0,Math.PI*2);x.fillStyle=dark?NIGHT:LIGHT;x.fill();x.lineWidth=3;x.strokeStyle=dark?NIGHT:NOVA;x.stroke();x.restore();}
+  x.beginPath();x.arc(0,0,12,0,Math.PI*2);x.fillStyle=DAWN;x.fill();return c;}
+const SPR=[sprite(false),sprite(true)];
+
+/* history: 300 people before today. Layers mark when each group was added. */
+const flowers=[];
+for(let k=0;k<300;k++)flowers.push({dark:rnd(k+1234)<0.25,t:-1e9});
+const LAYERS=[[0,"10 月"],[120,"11 月"],[260,"今天"]];
+
+/* layout: newest on top, flower k sits in row floor(k / PER) counted from the bottom */
+const order=r=>{const o=[...Array(PER).keys()];return o.sort((a,b)=>rnd(r*97+a)-rnd(r*97+b));};
+const orders=[];
+const rows=()=>Math.ceil(flowers.length/PER);
+const CH=()=>HEAD+rows()*ROW+FS+24;
+function pos(k){const r=Math.floor(k/PER);orders[r]=orders[r]||order(r);
+  return {x:LEFT+orders[r][k%PER]*GAP+(r%2?GAP/3:0)+(rnd(k+300)-.5)*14,y:CH()-24-FS-r*ROW+(rnd(k+600)-.5)*10,rot:(rnd(k+900)-.5)*.9};}
+const lineY=k=>CH()-24-Math.floor(k/PER)*ROW+8;
+
+/* scrolling: 0 = top (newest). Finger tracks 1:1, then glides and settles. */
+let s=0,v=0,drag=null,lastTouch=performance.now();
+const maxS=()=>Math.max(0,CH()-H);
+const g=document.getElementById("garden");
+g.addEventListener("pointerdown",e=>{if(e.target.closest(".pill"))return;g.setPointerCapture(e.pointerId);drag={y:e.clientY,s,samples:[[performance.now(),e.clientY]]};v=0;lastTouch=performance.now();});
+g.addEventListener("pointermove",e=>{if(!drag)return;const k=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--k"));
+  let n=drag.s-(e.clientY-drag.y)/k;const m=maxS();if(n<0)n=n*.35;if(n>m)n=m+(n-m)*.35;s=n;
+  drag.samples.push([performance.now(),e.clientY]);if(drag.samples.length>6)drag.samples.shift();lastTouch=performance.now();});
+function end(){if(!drag)return;const a=drag.samples[0],b=drag.samples[drag.samples.length-1],dt=b[0]-a[0];
+  const k=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--k"));v=dt>0?-(b[1]-a[1])/k/dt*16:0;drag=null;}
+g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
+g.addEventListener("wheel",e=>{e.preventDefault();s=Math.min(maxS(),Math.max(0,s+e.deltaY));v=0;lastTouch=performance.now();},{passive:false});
+function toTop(){v=0;const from=s,t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/700),e=1-Math.pow(1-p,3);s=from*(1-e);if(p<1&&!drag)requestAnimationFrame(step);};requestAnimationFrame(step);}
+newer.onclick=toTop;
+
+/* adding a flower: if someone is looking further down, keep their view still and offer a way back up */
+function add(dark,mine){const before=rows();flowers.push({dark,t:performance.now(),mine});
+  if(rows()>before&&s>0)s+=ROW;
+  if(s>40)newer.classList.add("on");counts();}
+function counts(){const d=flowers.filter(f=>f.dark).length;total.textContent=flowers.length;nL.textContent=flowers.length-d;nD.textContent=d;}
+counts();
+
+/* drawing */
+const cv=document.getElementById("cv"),cx=cv.getContext("2d");
+const ease=p=>{const c1=1.3,c3=c1+1;return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2);};
+function frame(now){
+  if(!drag){s+=v;v*=0.94;if(Math.abs(v)<.05)v=0;const m=maxS();
+    if(s<0){s+=(0-s)*.18;v=0;}else if(s>m){s+=(m-s)*.18;v=0;}}
+  if(s<20)newer.classList.remove("on");
+  hint.classList.toggle("on",now-lastTouch>8000&&s<5);
+  cx.clearRect(0,0,W,H);
+  const top=s;
+  /* ruler and layer lines */
+  cx.fillStyle="#E6E2DA";cx.fillRect(LEFT-40,HEAD-top,3,CH()-HEAD);
+  cx.font="22px Helvetica Neue, PingFang SC, Arial";cx.textBaseline="top";
+  for(let m=100;m<=flowers.length;m+=100){const y=lineY(m)-top;if(y<-40||y>H+40)continue;cx.fillStyle=NOVA;cx.fillRect(16,y,70,3);cx.fillStyle=GREY;cx.fillText(m+" 人",16,y+8);}
+  for(const [k] of LAYERS){if(!k)continue;const y=lineY(k)-top;if(y<-10||y>H+10)continue;cx.fillStyle=NOVA;cx.fillRect(LEFT-12,y,W-LEFT,3);}
+  /* flowers */
+  const mines=[];
+  flowers.forEach((f,k)=>{const p=pos(k);let y=p.y;const age=now-f.t;
+    if(age<900&&!reduce){const q=Math.min(1,age/900);y=(top-FS)+(p.y-(top-FS))*ease(q);}
+    if(y-top>H||y-top<-FS*1.5)return;
+    if(f.mine&&age<5000)mines.push({x:p.x,y:y-top,age});
+    cx.save();cx.translate(p.x+FS/2,y-top+FS/2);cx.rotate(p.rot);cx.drawImage(SPR[f.dark?1:0],-FS/2,-FS/2,FS,FS);cx.restore();});
+  /* her flower: a soft halo and a label for a few seconds */
+  for(const m of mines){const a=Math.min(1,Math.max(0,(m.age-700)/300))*Math.min(1,Math.max(0,(5000-m.age)/600));if(!a)continue;
+    cx.save();cx.globalAlpha=a;cx.globalCompositeOperation="destination-over";cx.beginPath();cx.arc(m.x+FS/2,m.y+FS/2,FS*.82,0,Math.PI*2);cx.fillStyle=SOLARA;cx.fill();cx.restore();
+    cx.save();cx.globalAlpha=a;cx.font="bold 28px Helvetica Neue, PingFang SC, Arial";const tw=cx.measureText("你的花").width;const bx=m.x+FS/2-tw/2-20,by=m.y-60;
+    cx.fillStyle=NIGHT;cx.beginPath();cx.roundRect(bx,by,tw+40,48,24);cx.fill();cx.fillStyle=PEARL;cx.textBaseline="middle";cx.fillText("你的花",bx+20,by+24);cx.restore();}
+  /* layer labels on top of the flowers */
+  cx.font="bold 24px Helvetica Neue, PingFang SC, Arial";cx.textBaseline="middle";
+  for(const [k,label] of LAYERS){const y=lineY(k)-top-34;if(y<-40||y>H)continue;const tw=cx.measureText(label).width;const bx=W-tw-60;
+    cx.fillStyle=PEARL;cx.strokeStyle=NOVA;cx.lineWidth=2;cx.beginPath();cx.roundRect(bx,y-22,tw+36,44,22);cx.fill();cx.stroke();cx.fillStyle=NIGHT;cx.fillText(label,bx+18,y);}
+  /* scroll bar */
+  const m=maxS();if(m>0){const h=Math.max(60,H*H/CH());cx.fillStyle="#CFCAC0";cx.beginPath();cx.roundRect(W-12,8+(H-16-h)*Math.min(1,Math.max(0,s/m)),6,h,3);cx.fill();}
+  requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+
+/* QR code leads to the phone guide, tagged with the place only */
+const qrc=qrcode(0,"M");qrc.addData("https://trusted-connections-guide.netlify.app/prototype/?from=church");qrc.make();
+qr.innerHTML=qrc.createSvgTag({cellSize:6,margin:0,scalable:true});
+
+sChurch.onclick=()=>add(false);
+sClinic.onclick=()=>add(true);
+sMine.onclick=()=>{toTop();setTimeout(()=>add(false,true),reduce?0:350);};
+sMany.onclick=()=>{for(let i=0;i<20;i++)setTimeout(()=>add(rnd(i+flowers.length)<.25),i*180);};
+
+/* the wall drawing: 3 px per cm, floor at y = 660 */
+const Y=cm=>660-3*cm;
+function wall(){const tvX=330,tvW=143.9*3,bot=90,top=171;
+  const line=(cm,label,col)=>`<line x1="70" x2="1190" y1="${Y(cm)}" y2="${Y(cm)}" stroke="${col}" stroke-width="2"/><text x="66" y="${Y(cm)+6}" text-anchor="end" font-size="15" fill="#191919">${cm} cm</text><text x="1190" y="${Y(cm)-6}" font-size="15" fill="${GREY}" text-anchor="end">${label}</text>`;
+  /* QR sits about 646 to 896 px down the screen */
+  const qrTop=top-646/1080*80.9;
+  let h="";
+  h+=`<rect x="${tvX-6}" y="${Y(top)-6}" width="${tvW+12}" height="${(top-bot)*3+12}" rx="6" fill="none" stroke="#1E1E1E" stroke-width="6"/>`;
+  h+=`<rect x="${tvX+tvW*1340/1920}" y="${Y(top)}" width="${tvW*580/1920}" height="${(top-bot)*3}" fill="${DAWN}" opacity=".85"/>`;
+  h+=`<rect x="${tvX}" y="${Y(122)}" width="${tvW}" height="${Y(bot)-Y(122)}" fill="${SOLARA}" opacity=".75"/>`;
+  for(let i=0;i<99;i++){const x=tvX+14+(i%9)*31+(Math.floor(i/9)%2?12:0),y=Y(bot)-12-Math.floor(i/9)*21.5;h+=`<g transform="translate(${x} ${y}) scale(.17)">${petals(rnd(i+77)<.25)}</g>`;}
+  const qx=tvX+tvW*(1340+165)/1920,qs=tvW*250/1920;
+  h+=`<rect x="${qx}" y="${Y(qrTop)}" width="${qs}" height="${qs}" fill="#191919"/>`;
+  h+=`<text x="${tvX+tvW*1630/1920}" y="${Y(top)+38}" text-anchor="middle" font-family="Georgia" font-size="30" fill="${NIGHT}">305</text>`;
+  h+=line(171,"屏幕顶","#BDB6AA")+line(150,"站着时眼睛的高度：总人数放这里",NOVA)+line(122,"坐轮椅能摸到的最高处",NOVA)+line(90,"屏幕底","#BDB6AA");
+  h+=`<text x="1190" y="${Y(106)+5}" text-anchor="end" font-size="15" font-weight="700" fill="${NIGHT}">黄色这一条人人都摸得到</text><text x="1190" y="${Y(106)+25}" text-anchor="end" font-size="15" fill="${NIGHT}">二维码放在这里</text>`;
+    /* standing woman, 162 cm */
+  const px=200;h+=`<g fill="#C9C4BB"><circle cx="${px}" cy="${Y(151)}" r="30"/><rect x="${px-26}" y="${Y(138)}" width="52" height="${(138-82)*3}" rx="22"/><rect x="${px-22}" y="${Y(84)}" width="18" height="${84*3}" rx="8"/><rect x="${px+4}" y="${Y(84)}" width="18" height="${84*3}" rx="8"/>
+    <rect x="${px+14}" y="${Y(132)}" width="16" height="${(132-100)*3}" rx="8" transform="rotate(-38 ${px+22} ${Y(132)})"/></g>`;
+  h+=`<text x="${px}" y="${Y(0)+28}" text-anchor="middle" font-size="15" fill="#191919">站着，162 cm</text>`;
+  /* wheelchair user */
+  const wx=900;h+=`<g fill="#C9C4BB"><circle cx="${wx}" cy="${Y(122)}" r="28"/><rect x="${wx-24}" y="${Y(110)}" width="48" height="${(110-58)*3}" rx="20"/><rect x="${wx-70}" y="${Y(62)}" width="70" height="20" rx="8"/><rect x="${wx-78}" y="${Y(62)}" width="18" height="${(62-10)*3}" rx="8"/>
+    <rect x="${wx-38}" y="${Y(104)}" width="16" height="${(104-82)*3}" rx="8" transform="rotate(40 ${wx-30} ${Y(104)})"/></g>
+    <circle cx="${wx+4}" cy="${Y(30)}" r="88" fill="none" stroke="#9E978B" stroke-width="8"/>`;
+  h+=`<text x="${wx}" y="${Y(0)+28}" text-anchor="middle" font-size="15" fill="#191919">坐轮椅</text>`;
+  h+=`<text x="${tvX+tvW/2}" y="${Y(top)-20}" text-anchor="middle" font-size="16" fill="#191919">65 寸横放：143.9 × 80.9 cm</text>`;
+  wallTv.innerHTML=h;}
+wall();
+
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{document.body.classList.toggle("wall",b.dataset.view==="wall");
+  document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+</script>
+</body>
+</html>

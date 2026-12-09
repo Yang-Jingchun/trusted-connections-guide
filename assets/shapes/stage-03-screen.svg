@@ -1,0 +1,21 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="33 Info - wk 5 slides">
+<g id="Stage/03 Screen">
+<circle id="Outer Circle" cx="100" cy="100" r="100" fill="#BA0D8D"/>
+<g id="Accents">
+<circle id="Accent 01" cx="56.1592" cy="56.1592" r="30" fill="#9FAFF8"/>
+<circle id="Accent 02" cx="143.841" cy="56.1592" r="30" fill="#9FAFF8"/>
+<circle id="Accent 03" cx="143.841" cy="143.841" r="30" fill="#9FAFF8"/>
+<circle id="Accent 04" cx="56.1592" cy="143.841" r="30" fill="#9FAFF8"/>
+</g>
+<g id="Petals">
+<path id="Petal 01" d="M100 2C118.778 2 134 23.49 134 50C134 76.51 118.778 98 100 98C81.222 98 66 76.51 66 50C66 23.49 81.222 2 100 2Z" fill="#F4F1EC"/>
+<path id="Petal 02" d="M198 100C198 118.778 176.51 134 150 134C123.49 134 102 118.778 102 100C102 81.222 123.49 66 150 66C176.51 66 198 81.222 198 100Z" fill="#F4F1EC"/>
+<path id="Petal 03" d="M100 198C81.222 198 66 176.51 66 150C66 123.49 81.222 102 100 102C118.778 102 134 123.49 134 150C134 176.51 118.778 198 100 198Z" fill="#F4F1EC"/>
+<path id="Petal 04" d="M2 100C2 81.222 23.49 66 50 66C76.51 66 98 81.222 98 100C98 118.778 76.51 134 50 134C23.49 134 2 118.778 2 100Z" fill="#F4F1EC"/>
+</g>
+<circle id="Inner Shape" cx="100" cy="100" r="36" fill="#F4F1EC"/>
+<circle id="Center Dot" cx="100" cy="100" r="13" fill="#DC1E34"/>
+</g>
+</g>
+</svg>

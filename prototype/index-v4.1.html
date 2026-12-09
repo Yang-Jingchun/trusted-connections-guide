@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trusted Connections</title>
+<link rel="stylesheet" href="../tokens-v0.1.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#E7E2DB;font-family:var(--font-sans);color:var(--text);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--cs-red);outline-offset:2px}
+.app{max-width:420px;min-height:100vh;margin:0 auto;background:var(--bg);position:relative;overflow:hidden}
+.view{display:none;min-height:100vh}
+.view.on{display:block}
+
+/* top bar */
+.bar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px}
+.brand{font-size:15px;letter-spacing:.01em}
+.bar-r{display:flex;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--pearl);font-size:13px;font-weight:700}
+.pill img{width:22px;height:22px}
+
+/* home */
+.hello{padding:14px 20px 4px}
+.hello h1{font-weight:300;font-size:32px;line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+.hello p{font-family:var(--font-serif);font-size:16px;line-height:1.5;color:var(--text-2);margin:0}
+.path{position:relative;padding:18px 20px 8px}
+.path svg.th{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.stop{position:relative;z-index:1;display:flex;align-items:center;gap:16px;width:100%;background:none;border:0;padding:8px 0;text-align:left;min-height:118px}
+.stop.r{flex-direction:row-reverse;text-align:right}
+.mk{position:relative;width:104px;height:104px;flex:none;border-radius:50%;background:var(--pearl);padding:14px;transition:transform var(--t-fast) var(--ease),filter var(--t-base) var(--ease),opacity var(--t-base) var(--ease)}
+.mk img{width:100%;height:100%;display:block}
+.stop:active .mk{transform:scale(.96)}
+.stop.later .mk{filter:grayscale(.7);opacity:.55}
+.stop.now .mk{box-shadow:0 0 0 7px var(--dawn)}
+.badge{position:absolute;right:-4px;bottom:-2px;width:34px;height:34px}
+.badge img{width:100%;height:100%;display:block}
+.lbl b{display:block;font-weight:400;font-size:24px;line-height:1.15}
+.lbl span{display:block;font-family:var(--font-serif);font-size:14.5px;color:var(--text-2);margin-top:2px}
+.lbl em{display:block;font-style:normal;font-size:13px;font-weight:700;margin-top:6px;color:var(--ventra)}
+.lbl em.done{color:var(--text-2);font-weight:400}
+.feel{margin:6px 20px 0;padding:12px 0 96px;border-top:1px solid var(--line);font-size:13.5px;color:var(--text-2);line-height:1.5}
+.feel button{background:none;border:0;padding:0;color:var(--ventra);font-weight:700}
+
+/* bottom tabs */
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:var(--pearl);border-top:1px solid var(--line);display:flex;z-index:5}
+.tabs button{flex:1;background:none;border:0;padding:8px 0 12px;font-size:12px;font-weight:700;color:var(--text-2);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px}
+.tabs button img{width:26px;height:26px;filter:grayscale(1);opacity:.5}
+.tabs button.on{color:var(--ventra)}
+.tabs button.on img{filter:none;opacity:1}
+
+/* stage page */
+.stage{position:fixed;inset:0;max-width:420px;margin:0 auto;background:var(--bg);z-index:10;display:flex;flex-direction:column;transform:translateY(100%);transition:transform var(--t-base) var(--ease)}
+.stage.on{transform:none}
+.stop-bar{display:flex;align-items:center;gap:12px;padding:14px 14px 8px}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:none;font-size:26px;line-height:1;color:var(--text-2)}
+.seg{flex:1;display:flex;gap:6px}
+.seg i{flex:1;height:6px;border-radius:3px;background:var(--line);transition:background-color var(--t-base) var(--ease)}
+.seg i.on{background:var(--cs-red)}
+.page{flex:1;overflow:auto;padding:8px 22px 20px}
+.page .kick{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.page .kick img{width:44px;height:44px}
+.page .kick span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
+.page h2{font-weight:300;font-size:30px;line-height:1.12;letter-spacing:-.01em;margin:0 0 14px}
+.page p.lead{font-family:var(--font-serif);font-size:17px;line-height:1.55;margin:0 0 16px}
+.todo{list-style:none;padding:0;margin:0 0 16px}
+.todo li{display:flex;gap:12px;align-items:flex-start;font-family:var(--font-serif);font-size:17px;line-height:1.5;padding:12px 0;border-bottom:1px solid var(--line)}
+.todo li img{width:30px;height:30px;flex:none}
+.callout{background:#E7EAFD;border-radius:16px;padding:14px;font-family:var(--font-serif);font-size:15.5px;line-height:1.5;margin-bottom:12px}
+.callout b{font-family:var(--font-sans);display:block;margin-bottom:2px}
+.event{display:flex;gap:14px;align-items:center;background:var(--pearl);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+.event .date{width:56px;height:62px;border-radius:12px;background:var(--solara);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.06em}
+.event .date b{font-size:24px;font-weight:300}
+.event p{margin:0;font-size:15px;line-height:1.35}
+.event small{color:var(--text-2)}
+.qbtn{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:58px;background:var(--pearl);border:1px solid var(--line);border-radius:16px;padding:0 16px;margin-bottom:10px;font-size:16px;font-weight:700;text-align:left}
+.qbtn small{display:block;font-weight:400;font-size:12.5px;color:var(--text-2);margin-top:2px}
+.qbtn.own{background:none;border-style:solid;color:var(--ventra)}
+.quote{background:var(--pearl);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px}
+.quote p{font-family:var(--font-serif);font-size:17px;line-height:1.5;margin:0 0 8px}
+.voice{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;margin:4px 6px 0 0}
+.voice.woman{background:var(--woman-bg);color:var(--woman-text)}
+.voice.src{background:var(--source-bg)}
+.voice.rosa{background:var(--rosa);color:#fff}
+.link{background:none;border:0;padding:10px 0;color:var(--ventra);font-weight:700;font-size:15px;min-height:44px}
+.foot{padding:12px 22px 22px;border-top:1px solid var(--line);background:var(--bg)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:999px;border:2px solid var(--cs-red);background:var(--cs-red);color:#fff;font-weight:700;font-size:16.5px;margin-top:8px;transition:transform var(--t-fast) var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn.second{background:var(--pearl);color:var(--ventra);border-color:var(--ventra)}
+.btn.quiet{background:none;border-color:transparent;color:var(--text-2);font-weight:700;min-height:44px}
+
+/* celebration */
+.cele{text-align:center;padding-top:12vh}
+.cele .big{width:150px;height:150px;margin:0 auto 22px;position:relative}
+.cele .big img{width:100%;height:100%}
+.cele .big .badge{width:56px;height:56px;right:-4px;bottom:-4px;animation:pop .26s var(--ease) both .12s}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.cele .big .badge{animation:none}}
+.cele h2{margin-bottom:8px}
+.cele p{font-family:var(--font-serif);font-size:17px;color:var(--text-2);line-height:1.5;margin:0 24px}
+.next{display:flex;align-items:center;gap:12px;background:var(--pearl);border:1px solid var(--line);border-radius:16px;padding:12px;margin:22px 0 0;text-align:left}
+.next img{width:52px;height:52px}
+.next b{display:block;font-weight:400;font-size:18px}
+.next span{font-family:var(--font-serif);font-size:14px;color:var(--text-2)}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(25,25,25,.35);z-index:20;display:none}
+.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:420px;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 20px 26px;z-index:21;transform:translate(-50%,100%);transition:transform var(--t-base) var(--ease);max-height:85vh;overflow:auto}
+.sheet.on{transform:translate(-50%,0)}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font-weight:400;font-size:24px;margin:0 0 10px}
+.ans{background:var(--dawn);border-radius:16px;padding:14px}
+.ans p{font-family:var(--font-serif);font-size:17px;line-height:1.5;margin:0}
+.ans small{display:block;font-size:12px;color:var(--text-2);margin-top:8px}
+.pio{position:relative;aspect-ratio:1.6/1;border-radius:18px;overflow:hidden;background:var(--sand);box-shadow:0 10px 26px rgba(25,25,25,.14);margin-bottom:8px}
+.pio img{position:absolute}
+.pio .t{position:absolute;left:18px;bottom:16px;right:42%}
+.pio .t b{display:block;font-weight:300;font-size:30px;line-height:1;color:var(--neura)}
+.pio .t span{display:block;font-family:var(--font-serif);font-size:12.5px;line-height:1.35;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--raven);color:#fff;font-size:14px;padding:10px 16px;border-radius:999px;opacity:0;transition:opacity var(--t-fast) var(--ease);z-index:30;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+
+/* ask + community */
+.ph{padding:18px 20px 100px}
+.ph h1{font-weight:300;font-size:30px;margin:4px 0 12px}
+.ctx{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;background:var(--pearl);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;margin-bottom:14px}
+.ctx img{width:24px;height:24px}
+.askbox{display:flex;gap:8px;background:var(--pearl);border:1.5px solid var(--line);border-radius:var(--r-input);padding:6px 6px 6px 14px;margin-bottom:8px}
+.askbox input{flex:1;border:0;outline:0;font:inherit;font-size:16px;min-height:40px;background:none}
+.askbox button{border:0;border-radius:11px;background:var(--cs-red);color:#fff;font-weight:700;padding:0 14px}
+.note{font-size:12.5px;color:var(--text-2);line-height:1.45;margin:0 0 16px}
+.filters{display:flex;gap:8px;overflow:auto;padding-bottom:6px;margin-bottom:10px}
+.filters button{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--pearl);padding:0 12px 0 6px;font-size:13.5px;font-weight:700}
+.filters button img{width:26px;height:26px}
+.filters button.on{background:var(--raven);color:#fff;border-color:var(--raven)}
+.msg{border-radius:16px;padding:10px 12px;font-size:15px;line-height:1.5;margin-bottom:8px;max-width:88%}
+.msg.me{margin-left:auto;background:var(--cs-red);color:#fff}
+.msg.ai{background:var(--pearl);border:1px solid var(--line);font-family:var(--font-serif)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HOME -->
+<section class="view on" id="v-home" aria-label="Guide">
+  <div class="bar">
+    <span class="brand">Trusted Connections</span>
+    <div class="bar-r"><button class="pill" aria-label="Language">EN&nbsp;&nbsp;ES</button><button class="pill" data-pass><img src="../assets/icons/pass-card.svg" alt="">Pass it on</button></div>
+  </div>
+  <div class="hello">
+    <h1 id="hello">Hi. Glad you’re here.</h1>
+    <p id="sub">Your mammogram in four stages. Every 1 to 2 years from 40 to 74, even if you feel fine. Tap any stage.</p>
+  </div>
+  <div class="path" id="path"><svg class="th" id="th" aria-hidden="true"></svg></div>
+  <p class="feel">Something feels wrong right now, like a new lump? Don’t wait for your next visit. <button>Talk to Rosa today</button></p>
+</section>
+
+<!-- ASK -->
+<section class="view" id="v-ask" aria-label="Ask">
+  <div class="ph">
+    <h1>Ask</h1>
+    <span class="ctx" id="askCtx"></span>
+    <div class="askbox"><input id="askIn" aria-label="Your question" placeholder="Type your question"><button id="askGo">Ask</button></div>
+    <p class="note">Answers are written only from Cedars, Rosa’s guide and public health sources. Not medical advice.</p>
+    <div id="thread"></div>
+    <p class="note">Want a person? <button class="link" style="padding:0;min-height:0">Text Rosa</button></p>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section class="view" id="v-com" aria-label="Community">
+  <div class="ph">
+    <h1>Community</h1>
+    <div class="filters" id="filters"></div>
+    <div id="posts"></div>
+    <button class="btn second">Share your story or ask</button>
+    <p class="note" style="margin-top:12px">Names are hidden. Rosa reads every post before it goes up. These are women’s own experiences, not medical advice.</p>
+  </div>
+</section>
+
+<nav class="tabs" aria-label="Main">
+  <button data-tab="home" class="on"><img src="../assets/shapes/stage-01-discover.svg" alt="">Guide</button>
+  <button data-tab="ask"><img src="../assets/icons/question.svg" alt="">Ask</button>
+  <button data-tab="com"><img src="../assets/icons/pass-card.svg" alt="">Community</button>
+</nav>
+
+<!-- STAGE (full page, opens over home) -->
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Stage">
+  <div class="stop-bar"><button class="x" id="close" aria-label="Close">×</button><div class="seg" id="seg"></div></div>
+  <div class="page" id="page"></div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+const A="../assets/";
+const STAGES=[
+ {k:"discover",n:"Discover",mark:"stage-01-discover",icon:"discover-magnifier",sub:"Is it for me? Is it free?",
+  title:"Is a mammogram for me?",lead:"For most women it is, and it can be free.",
+  todo:[["check","Every 1 to 2 years from 40 to 74, even if you feel fine."],["clinic","It can be free with Every Woman Counts."],["phone","Rosa can answer your questions first."]],
+  main:"Talk it over with Rosa",done:"I’m ready to book",
+  qs:[["Why go if I feel fine?","Most breast cancers a mammogram finds don’t cause symptoms yet. Finding it early makes treatment easier.","American Cancer Society",14],["Is it really free?","For most women 40 and over without insurance, yes. Every Woman Counts pays for it.","Every Woman Counts",21],["Does it hurt?","Most women feel strong pressure for a few seconds for each picture.","Rosa’s guide",23]],
+  women:[["“I felt fine, so I almost didn’t go. I’m glad I did.”","A woman in Arvin"],["“I thought it would cost money. Rosa signed me up in one call.”","A woman in Lamont"]]},
+ {k:"schedule",n:"Schedule",mark:"stage-02-schedule",icon:"schedule-calendar",sub:"Book a time",
+  title:"Book your visit",lead:"Rosa can book it with you, often in one call.",
+  todo:[["phone","Text Rosa or call the clinic."],["check","Have an ID ready, and insurance if you have it."],["question","Ask for a free interpreter if you want one."]],
+  event:["NOV","14","Free screening day, St. Mary’s Church, Delano","No appointment needed. 9 am to 1 pm."],
+  main:"Text Rosa to book",done:"I’ve booked it",
+  qs:[["How do I book without insurance?","Rosa can sign you up for Every Woman Counts and book with you.","Every Woman Counts",11],["Can I go on a Saturday?","Some clinics and screening days are open on Saturdays. Rosa can find one near you.","Rosa’s guide",6],["Can Rosa call with me?","Yes. She can call with you, or call for you.","Rosa’s guide",9]],
+  women:[["“Rosa called the clinic with me. It took 5 minutes.”","A woman in Delano"]]},
+ {k:"screen",n:"Screen",mark:"stage-03-screen",icon:"screen-gown",sub:"Getting ready, and the day",
+  title:"Get ready for the day",lead:"It takes about 30 minutes. You can bring someone.",
+  todo:[["check","Skip deodorant and powder that morning."],["check","Wear a top with pants or a skirt."],["car","Plan about 30 minutes there."]],
+  main:"Add my visit to my calendar",mainCal:true,done:"I’ve had my mammogram",
+  qs:[["Does it hurt?","Most women feel strong pressure for a few seconds for each picture. You can ask them to stop.","Rosa’s guide",23],["What should I wear?","A top with pants or a skirt, so you only take off the top.","Cedars",8],["Can I bring my kids?","Someone can come with you, but children usually wait outside the room.","Cedars",12]],
+  women:[["“My daughter came with me. It made it easier.”","A woman in Lamont"],["“It was over before I got nervous.”","A woman in Wasco"]]},
+ {k:"follow",n:"Follow up",mark:"stage-04-follow-up",icon:"followup-letter",sub:"Results, and next time",
+  title:"Get your results",lead:"Most results are normal.",
+  todo:[["phone","Results often show in MyChart within a few days."],["calendar","A letter comes within 30 days."],["calendar","Plan your next one in 1 to 2 years."]],
+  callback:"About 1 in 10 women are called back for a closer look. Most of them don’t have cancer. Rosa can go with you.",
+  main:"Open MyChart",done:"I’ve got my results",
+  qs:[["Where do I see my result?","In MyChart, Cedars’ patient site. We can’t see your result here.","Cedars",15],["What if they call me back?","It usually means they want a closer look. Most women called back don’t have cancer.","American Cancer Society",19],["What does “dense breasts” mean?","It’s common and not a disease. It can make pictures harder to read. Ask your doctor if you need another test.","California law",10]],
+  women:[["“The waiting was the worst part. Rosa texted me every few days.”","A woman in Wasco"]]}
+];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let done=store.get("tc4-done",[]);           // finished stages, by key
+let pagePos=store.get("tc4-page",{});        // where she left each stage
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1700)};
+const nowIdx=()=>{if(!done.length)return -1;const i=STAGES.findIndex(s=>!done.includes(s.k));return i};
+
+/* ---------- home ---------- */
+function renderHome(){
+  const n=nowIdx(), any=done.length>0;
+  $("hello").textContent=any?(n<0?"You’re all set.":"Welcome back."):"Hi. Glad you’re here.";
+  $("sub").textContent=any?(n<0?"Plan your next one in 1 to 2 years. Pass it on to someone you love.":`You’re on ${STAGES[n].n}. Tap it to keep going, or open any stage.`):"Your mammogram in four stages. Every 1 to 2 years from 40 to 74, even if you feel fine. Tap any stage.";
+  const p=$("path"); p.querySelectorAll(".stop").forEach(e=>e.remove());
+  STAGES.forEach((s,i)=>{
+    const isDone=done.includes(s.k), isNow=i===n, later=any&&!isDone&&!isNow;
+    const b=document.createElement("button");
+    b.className="stop"+(i%2?" r":"")+(isNow?" now":"")+(later?" later":"");
+    b.setAttribute("aria-label",`${s.n}${isDone?", done":isNow?", you are here":""}`);
+    b.innerHTML=`<span class="mk"><img src="${A}stage-icons/${s.icon}.png" alt="">${isDone?`<span class="badge"><img src="${A}icons/check.svg" alt=""></span>`:''}</span>
+      <span class="lbl"><b>${s.n}</b><span>${s.sub}</span>${isDone?'<em class="done">Done</em>':isNow?'<em>Continue ›</em>':(!any&&i===0?'<em>Start here ›</em>':'')}</span>`;
+    b.onclick=()=>openStage(i);
+    p.appendChild(b);
+  });
+  requestAnimationFrame(drawThread);
+}
+function drawThread(){
+  const p=$("path"),svg=$("th"),pr=p.getBoundingClientRect();
+  const c=[...p.querySelectorAll(".mk")].map(m=>{const r=m.getBoundingClientRect();return [r.left-pr.left+r.width/2,r.top-pr.top+r.height/2]});
+  if(c.length<2)return;
+  let d=`M${c[0][0]} ${c[0][1]}`;
+  for(let i=1;i<c.length;i++){const [x0,y0]=c[i-1],[x1,y1]=c[i],my=(y0+y1)/2;d+=` C ${x0} ${my}, ${x1} ${my}, ${x1} ${y1}`}
+  const reached=Math.max(0,(nowIdx()<0&&done.length?STAGES.length:nowIdx()+0));
+  let dd=`M${c[0][0]} ${c[0][1]}`;
+  for(let i=1;i<=Math.min(reached,c.length-1);i++){const [x0,y0]=c[i-1],[x1,y1]=c[i],my=(y0+y1)/2;dd+=` C ${x0} ${my}, ${x1} ${my}, ${x1} ${y1}`}
+  svg.innerHTML=`<path d="${d}" fill="none" stroke="${done.length?'#E4DED6':'#DC1E34'}" stroke-width="4" stroke-linecap="round"/>`+(done.length&&reached>0?`<path d="${dd}" fill="none" stroke="#DC1E34" stroke-width="4" stroke-linecap="round"/>`:"");
+}
+window.addEventListener("resize",drawThread);
+
+/* ---------- stage pages: do, questions, women, done ---------- */
+let cur=0,pg=0;
+const PAGES=4;
+function openStage(i){cur=i;pg=Math.min(pagePos[STAGES[i].k]||0,PAGES-1);renderPage();$("stage").classList.add("on");}
+function closeStage(saved){$("stage").classList.remove("on");pagePos[STAGES[cur].k]=pg;store.set("tc4-page",pagePos);if(saved)toast("Saved. Come back any time.");renderHome();}
+function renderPage(){
+  const s=STAGES[cur];
+  $("seg").innerHTML=Array.from({length:PAGES},(_,i)=>`<i class="${i<=pg?'on':''}"></i>`).join("");
+  const kick=`<div class="kick"><img src="${A}stage-icons/${s.icon}.png" alt=""><span>Stage ${cur+1} of 4: ${s.n}</span></div>`;
+  let html="",foot="";
+  if(pg===0){
+    html=kick+`<h2>${s.title}</h2><p class="lead">${s.lead}</p><ul class="todo">${s.todo.map(([ic,t])=>`<li><img src="${A}icons/${ic}.svg" alt="">${t}</li>`).join("")}</ul>`
+      +(s.callback?`<div class="callout"><b>If they call you back</b>${s.callback}</div>`:"")
+      +(s.event?`<div class="event"><div class="date">${s.event[0]}<b>${s.event[1]}</b></div><div><p><b>${s.event[2]}</b></p><small>${s.event[3]}</small><br><button class="link" data-cal style="padding:4px 0">Add to calendar</button></div></div>`:"")
+      +`<button class="link" data-skip>I’ve already done this stage</button>`;
+    foot=`<button class="btn" ${s.mainCal?"data-cal":""}>${s.main}</button><button class="btn second" data-next>Next: questions women ask</button>`;
+  }else if(pg===1){
+    html=kick+`<h2>Questions women ask at this stage</h2>`+s.qs.map((q,i)=>`<button class="qbtn" data-q="${i}"><span>${q[0]}<small>Answered from ${q[2]}, ${q[3]} women replied</small></span>›</button>`).join("")
+      +`<button class="qbtn own" data-own><span>Have a different question?<small style="color:var(--text-2)">Get an answer now, or text Rosa</small></span>›</button>`;
+    foot=`<button class="btn second" data-next>Next: what women say</button>`;
+  }else if(pg===2){
+    html=kick+`<h2>What women say about this stage</h2>`+s.women.map(([q,w])=>`<div class="quote"><p>${q}</p><span class="voice woman">${w}</span></div>`).join("")
+      +`<button class="link" data-com>More in Community ›</button>`;
+    foot=`<button class="btn second" data-next>Next</button>`;
+  }else{
+    html=kick+`<h2>Done with ${s.n}?</h2><p class="lead">Tap below when you have finished this stage. It stays on this phone only.</p>`;
+    foot=`<button class="btn" data-done>${s.done}</button><button class="btn quiet" data-later>Not yet. Save my place</button>`;
+  }
+  $("page").innerHTML=html;$("foot").innerHTML=foot;$("page").scrollTop=0;
+  wire();
+}
+function wire(){
+  const st=$("stage");
+  st.querySelectorAll("[data-next]").forEach(b=>b.onclick=()=>{pg=Math.min(PAGES-1,pg+1);renderPage()});
+  st.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>toast("Added to your calendar"));
+  st.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>openAnswer(STAGES[cur].qs[+b.dataset.q]));
+  st.querySelectorAll("[data-own]").forEach(b=>b.onclick=openAskChoice);
+  st.querySelectorAll("[data-com]").forEach(b=>b.onclick=()=>{closeStage(false);comStage=cur;tab("com")});
+  st.querySelectorAll("[data-later]").forEach(b=>b.onclick=()=>closeStage(true));
+  st.querySelectorAll("[data-skip]").forEach(b=>b.onclick=()=>finish(true));
+  st.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>finish(false));
+}
+function finish(skipped){
+  const s=STAGES[cur];
+  STAGES.slice(0,cur+1).forEach(x=>{if(!done.includes(x.k))done.push(x.k)});
+  store.set("tc4-done",done);pagePos[s.k]=0;store.set("tc4-page",pagePos);
+  const nx=STAGES[cur+1];
+  $("seg").innerHTML=Array.from({length:PAGES},()=>`<i class="on"></i>`).join("");
+  $("page").innerHTML=`<div class="cele"><div class="big"><img src="${A}stage-icons/${s.icon}.png" alt=""><span class="badge"><img src="${A}icons/check.svg" alt=""></span></div>
+    <h2>${s.n} is done.</h2><p>${skipped?"Marked as done. You can open it again any time.":"Nice work. That’s one stage closer."}</p>
+    ${nx?`<div class="next"><img src="${A}stage-icons/${nx.icon}.png" alt=""><div><b>Next: ${nx.n}</b><span>${nx.sub}</span></div></div>`:`<div class="next"><img src="${A}icons/calendar.svg" alt=""><div><b>Next one in 1 to 2 years</b><span>Add a reminder so you don’t have to remember.</span></div></div>`}</div>`;
+  $("foot").innerHTML=nx?`<button class="btn" data-go>Continue to ${nx.n}</button><button class="btn quiet" data-home>Back to my stages</button>`:`<button class="btn" data-cal>Add a reminder</button><button class="btn second" data-passit>Pass it on</button><button class="btn quiet" data-home>Back to my stages</button>`;
+  const st=$("stage");
+  st.querySelector("[data-go]")&&(st.querySelector("[data-go]").onclick=()=>{cur++;pg=0;renderPage()});
+  st.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>closeStage(false));
+  st.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>toast("Added to your calendar"));
+  st.querySelectorAll("[data-passit]").forEach(b=>b.onclick=openPass);
+}
+$("close").onclick=()=>closeStage(true);
+
+/* ---------- sheets ---------- */
+function openSheet(html){$("sheet").innerHTML=`<div class="grab"></div>`+html;$("scrim").style.display="block";requestAnimationFrame(()=>$("sheet").classList.add("on"))}
+function closeSheet(){$("sheet").classList.remove("on");setTimeout(()=>$("scrim").style.display="none",240)}
+$("scrim").onclick=closeSheet;
+function openAnswer([q,a,src,n]){
+  openSheet(`<h3>${q}</h3><div class="ans"><p>${a}</p><span class="voice src">${src}</span><small>Written from this source. Not medical advice.</small></div>
+   <button class="link" id="seeW">${n} women talked about this ›</button><button class="btn second" id="askMore">Ask a follow-up question</button>`);
+  $("seeW").onclick=()=>{closeSheet();closeStage(false);comStage=cur;tab("com")};
+  $("askMore").onclick=()=>{closeSheet();closeStage(false);tab("ask")};
+}
+function openAskChoice(){
+  openSheet(`<h3>Who should answer?</h3>
+   <button class="qbtn" id="toAI"><span>Get an answer now<small>Written from Cedars and Rosa’s guide. Not medical advice.</small></span>›</button>
+   <button class="qbtn" id="toRosa"><span>Text Rosa<small>A real person. She usually replies the same day.</small></span>›</button>
+   <p style="font-size:12.5px;color:var(--text-2);line-height:1.45;margin:6px 2px 0">Something feels wrong, like a new lump? Text Rosa or call your clinic today.</p>`);
+  $("toAI").onclick=()=>{closeSheet();closeStage(false);tab("ask")};
+  $("toRosa").onclick=()=>{closeSheet();toast("Opens Messages to Rosa")};
+}
+function openPass(){
+  openSheet(`<h3>Pass it on</h3><div class="pio"><img src="${A}shapes/var-raven-butterfly.svg" style="width:52%;left:-14%;top:-22%"><img src="${A}shapes/stage-04-follow-up.svg" style="width:40%;right:6%;top:-8%"><img src="${A}shapes/var-neura-star.svg" style="width:34%;right:-8%;bottom:-14%"><div class="t"><b>Pass It On</b><span>Free for most women 40 and over. Rosa can help you book.</span></div></div>
+   <p style="font-family:var(--font-serif);font-size:15px;color:var(--text-2);margin:8px 0 4px">It goes from your own phone, with your name.</p><button class="btn" id="shareNow">Send by text or WhatsApp</button><button class="btn quiet" id="notNow">Not now</button>`);
+  $("shareNow").onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Pass it on",text:"Free for most women 40 and over. This guide helped me:",url:location.href});else toast("Opens your phone’s share menu")}catch(e){}closeSheet()};
+  $("notNow").onclick=closeSheet;
+}
+document.querySelectorAll("[data-pass]").forEach(b=>b.onclick=openPass);
+
+/* ---------- tabs ---------- */
+let comStage=null;
+function tab(t){
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+  if(t==="ask")renderAsk(); if(t==="com")renderCom(); if(t==="home")renderHome();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{comStage=null;tab(b.dataset.tab)});
+function renderAsk(){
+  const n=nowIdx(),s=STAGES[n<0?0:n];
+  $("askCtx").innerHTML=`<img src="${A}stage-icons/${s.icon}.png" alt="">Your stage: ${s.n}`;
+  $("thread").innerHTML=s.qs.map(q=>`<button class="qbtn" data-a="${q[0]}"><span>${q[0]}</span>›</button>`).join("");
+  $("thread").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>ask(b.dataset.a));
+}
+function ask(q){
+  if(!q.trim())return;
+  const lump=/lump|bleed|pain|bulto|sangr/i.test(q);
+  const s=STAGES.flatMap(x=>x.qs).find(x=>x[0]===q);
+  $("thread").innerHTML=`<div class="msg me">${q.replace(/</g,"&lt;")}</div>`+(lump?
+   `<div class="msg ai" style="border-color:var(--cs-red)"><b style="font-family:var(--font-sans)">This needs a real person</b><br>We don’t answer this one automatically. Please talk to Rosa or your clinic today.</div><button class="btn">Text Rosa</button>`:
+   `<div class="msg ai">${s?s[1]:"(Prototype) The answer appears here, written only from approved sources."}<br><span class="voice src">${s?s[2]:"Sources shown here"}</span></div>`);
+  $("askIn").value="";
+}
+$("askGo").onclick=()=>ask($("askIn").value);$("askIn").onkeydown=e=>{if(e.key==="Enter")ask($("askIn").value)};
+function renderCom(){
+  const n=nowIdx(),k=comStage!==null?comStage:(n<0?0:n);
+  $("filters").innerHTML=STAGES.map((s,i)=>`<button class="${i===k?'on':''}" data-f="${i}"><img src="${A}stage-icons/${s.icon}.png" alt="">${s.n}</button>`).join("");
+  $("filters").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{comStage=+b.dataset.f;renderCom()});
+  const s=STAGES[k];
+  $("posts").innerHTML=s.women.map(([q,w])=>`<div class="quote"><p>${q}</p><span class="voice woman">${w}</span><span class="voice src">${s.n}</span></div>`).join("")
+   +s.qs.slice(0,2).map(q=>`<div class="quote"><p style="font-family:var(--font-sans);font-weight:700;font-size:16px">${q[0]}</p><span class="voice rosa">Rosa answered</span><span class="voice woman">${q[3]} replies</span></div>`).join("");
+}
+renderHome();
+</script>
+</body>
+</html>

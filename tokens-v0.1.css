@@ -1,0 +1,59 @@
+/* Trusted Connections design tokens, v0.1 (2026-11-11)
+   Source: team Figma "Cedars Studio", page "Week 9+" (visual system slides 11 to 20, 33)
+   plus the Cedars-Sinai brand colours. Change values here, not in components. */
+:root {
+  /* brand colours (hex from the Figma style guide slide) */
+  --cs-red: #DC1E34;      /* Cedars-Sinai Red: primary buttons, the thread line */
+  --ventra: #BA0C20;      /* darker red: red TEXT on light backgrounds (5.9 on Sand) */
+  --neura: #BA0D8D;       /* magenta: headline accents, stage 01 and 03 rings */
+  --helix: #FB4238;       /* coral red: shapes and icons only, never text */
+  --nova: #9FAFF8;        /* periwinkle: shapes, icons, tints; never text */
+  --solara: #F0FDB5;      /* pale lime: halos, highlight backgrounds */
+  --dawn: #FCE9DA;        /* peach: answer cards, warm tints */
+  --petal: #F983DA;       /* light pink used inside the shapes only */
+  --sand: #F4F1EC;        /* page background */
+  --pearl: #FFFFFF;       /* cards */
+  --raven: #191919;       /* text */
+  --stone: #5E5752;       /* secondary text, 6.3 on Sand */
+  --line: #E4DED6;        /* borders and dividers */
+
+  /* roles: components use these, not the brand names above */
+  --bg: var(--sand);
+  --surface: var(--pearl);
+  --text: var(--raven);
+  --text-2: var(--stone);
+  --link: var(--ventra);
+  --action: var(--cs-red);
+  --on-action: #FFFFFF;
+  --answer-bg: var(--dawn);
+  --highlight-bg: var(--solara);
+  --rosa: var(--cs-red);
+  --woman-bg: #E7EAFD;    /* Nova at about 25 % on white, for "a woman in ..." labels */
+  --woman-text: #2D3A8C;
+  --source-bg: #EFEBE5;
+
+  /* type: the team's slides use Helvetica (light headlines, bold caps labels) and Georgia for body */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --fs-display: 40px;  --lh-display: 1.08;   /* Helvetica Light, -0.01em */
+  --fs-h1: 30px;       --lh-h1: 1.15;        /* Helvetica Light */
+  --fs-h2: 22px;       --lh-h2: 1.25;        /* Helvetica Regular */
+  --fs-label: 12px;                          /* Helvetica Bold, caps, +0.08em */
+  --fs-body: 17px;     --lh-body: 1.55;      /* Georgia: reading text */
+  --fs-ui: 15px;       --lh-ui: 1.4;         /* Helvetica: buttons, chips, lists */
+  --fs-small: 13px;
+
+  /* space: 4 px base */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+
+  /* shape */
+  --r-card: 18px; --r-chip: 999px; --r-input: 14px;
+  --tap: 48px;           /* minimum height for anything she taps */
+
+  /* motion: short, ease-out, nothing on things she sees many times a day */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --t-fast: 160ms; --t-base: 240ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-base: 0ms; }
+}

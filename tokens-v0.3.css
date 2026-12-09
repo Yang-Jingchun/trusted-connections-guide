@@ -1,0 +1,78 @@
+/* Trusted Connections design tokens, v0.3 (2026-11-11)
+   Source: team Figma "Cedars Studio", page "Week 9+" (visual system slides 11 to 20, 33)
+   plus the Cedars-Sinai brand colours. Change values here, not in components.
+   v0.2: calmer website. White page, navy actions instead of red, green for done,
+   serif headings and sans reading text. v0.1 is kept in tokens-v0.1.css.
+   v0.3: lighter and warmer, like Know Your Lemons: magenta main button, peach soft buttons,
+   pale lime hero, peach path that turns green. v0.2 is kept in tokens-v0.2.css. */
+:root {
+  /* brand colours (hex from the Figma style guide slide) */
+  --cs-red: #DC1E34;      /* Cedars-Sinai Red: logo and print; NOT for buttons on the website */
+  --ventra: #BA0C20;      /* darker red: only for urgent notices (symptoms) */
+  --neura: #BA0D8D;       /* magenta: inside shapes and icons */
+  --helix: #FB4238;       /* coral red: shapes and icons only, never text */
+  --nova: #9FAFF8;        /* periwinkle: shapes, icons, the path line tint */
+  --solara: #F0FDB5;      /* pale lime: date blocks, highlights */
+  --dawn: #FCE9DA;        /* peach: answer cards */
+  --petal: #F983DA;       /* light pink used inside the shapes only */
+  --sand: #F4F1EC;        /* print paper; on the web only for quiet panels */
+  --pearl: #FFFFFF;
+  --raven: #191919;       /* text */
+  --stone: #5E5752;       /* secondary text, 7.1 on white */
+  --line: #E8E4DE;        /* borders and dividers */
+  --nightfall: #1D2567;   /* Cedars cool navy: buttons and links, 13.9 on white */
+  --sage: #EDF2E2;        /* Cedars cool green tint: done states, calm panels */
+  --leaf: #24804F;        /* added for the web: done check and finished path, 4.9 on white */
+  --mist: #EEF0FD;        /* Nova at about 18 % on white: soft buttons, chips */
+  --path: #F6D9C6;        /* path line before it is finished (warm peach) */
+
+  /* roles: components use these, not the brand names above */
+  --bg: var(--pearl);
+  --surface: var(--pearl);
+  --panel: #F7F6F3;
+  --text: var(--raven);
+  --text-2: var(--stone);
+  --link: var(--neura);
+  --action: var(--neura);      /* magenta pink, 5.95 with white text: lively, not alarming like red */
+  --on-action: #FFFFFF;
+  --soft-action: var(--dawn);  /* peach soft buttons */
+  --soft-text: var(--hickory);
+  --hero: var(--solara);       /* pale lime band at the top of the home page */
+  --hickory: #583733;
+  --done: var(--leaf);
+  --done-bg: var(--sage);
+  --answer-bg: var(--dawn);
+  --highlight-bg: var(--solara);
+  --urgent: var(--ventra);
+  --rosa: var(--neura);
+  --woman-bg: #FDE7F4;
+  --woman-text: #8A0A68;
+  --source-bg: #EFEBE5;
+
+  /* type: serif for headings and big words, sans for reading text and UI */
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: var(--font-serif);
+  --font-body: var(--font-sans);
+  --fs-display: 34px;  --lh-display: 1.1;    /* Georgia */
+  --fs-h1: 28px;       --lh-h1: 1.15;        /* Georgia */
+  --fs-h2: 22px;       --lh-h2: 1.25;        /* Georgia */
+  --fs-label: 12px;                          /* Helvetica Bold, caps, +0.08em */
+  --fs-body: 16px;     --lh-body: 1.5;       /* Helvetica */
+  --fs-ui: 15px;       --lh-ui: 1.4;         /* Helvetica */
+  --fs-small: 13px;
+
+  /* space: 4 px base */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+
+  /* shape */
+  --r-card: 18px; --r-chip: 999px; --r-input: 14px;
+  --tap: 48px;
+
+  /* motion */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --t-fast: 160ms; --t-base: 240ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-base: 0ms; }
+}

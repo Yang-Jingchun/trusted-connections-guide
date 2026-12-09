@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trusted Connections</title>
+<link rel="stylesheet" href="../tokens-v0.1.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#E7E2DB;font-family:var(--font-sans);color:var(--text);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--cs-red);outline-offset:2px}
+.app{max-width:420px;min-height:100vh;margin:0 auto;background:var(--bg);position:relative;overflow:hidden}
+.view{display:none;min-height:100vh}.view.on{display:block}
+
+.bar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px}
+.brand{font-size:15px}
+.bar-r{display:flex;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--pearl);font-size:13px;font-weight:700}
+.pill img{width:22px;height:22px}
+
+/* ---------- home ---------- */
+.hello{padding:14px 20px 4px}
+.hello h1{font-weight:300;font-size:32px;line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+.hello p{font-family:var(--font-serif);font-size:16px;line-height:1.5;color:var(--text-2);margin:0}
+.count{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:var(--text-2)}
+.path{position:relative;padding:14px 20px 8px}
+.path svg.th{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.stop{position:relative;z-index:1;display:flex;align-items:center;gap:16px;min-height:122px}
+.stop.r{flex-direction:row-reverse;text-align:right}
+.plate{position:relative;flex:none;width:104px;height:104px}
+.open{width:104px;height:104px;border-radius:50%;border:0;background:var(--pearl);padding:14px;transition:transform var(--t-fast) var(--ease),box-shadow var(--t-base) var(--ease)}
+.open img{width:100%;height:100%;display:block}
+.open:active{transform:scale(.96)}
+.stop.now .open{box-shadow:0 0 0 7px var(--dawn)}
+.tick{position:absolute;right:-6px;bottom:-4px;width:44px;height:44px;border:0;background:none;padding:4px;border-radius:50%}
+.tick span{display:block;width:36px;height:36px;border-radius:50%;background:var(--pearl);border:2px solid #CFC6BC;transition:border-color var(--t-fast) var(--ease)}
+.tick img{display:none;width:36px;height:36px}
+.tick[aria-pressed="true"] span{display:none}
+.tick[aria-pressed="true"] img{display:block;animation:pop .22s var(--ease)}
+@keyframes pop{from{transform:scale(.9);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.tick[aria-pressed="true"] img{animation:none}}
+.lbl{flex:1;background:none;border:0;padding:6px 0;text-align:inherit;min-height:64px}
+.lbl b{display:block;font-weight:400;font-size:24px;line-height:1.15}
+.lbl span{display:block;font-family:var(--font-serif);font-size:14.5px;color:var(--text-2);margin-top:2px}
+.lbl em{display:block;font-style:normal;font-size:13px;font-weight:700;margin-top:6px;color:var(--ventra)}
+.lbl em.done{color:var(--text-2);font-weight:400}
+.feel{margin:6px 20px 0;padding:12px 0 96px;border-top:1px solid var(--line);font-size:13.5px;color:var(--text-2);line-height:1.5}
+.feel b{color:var(--ventra)}
+
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:var(--pearl);border-top:1px solid var(--line);display:flex;z-index:5}
+.tabs button{flex:1;background:none;border:0;padding:8px 0 12px;font-size:12px;font-weight:700;color:var(--text-2);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px}
+.tabs button img{width:26px;height:26px;filter:grayscale(1);opacity:.5}
+.tabs button.on{color:var(--ventra)}.tabs button.on img{filter:none;opacity:1}
+
+/* ---------- stage (shared) ---------- */
+.stage{position:fixed;inset:0;max-width:420px;margin:0 auto;background:var(--bg);z-index:10;display:flex;flex-direction:column;transform:translateY(100%);transition:transform var(--t-base) var(--ease)}
+.stage.on{transform:none}
+.shead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:none;font-size:26px;line-height:1;color:var(--text-2);flex:none}
+.shead img{width:34px;height:34px}
+.shead b{flex:1;font-weight:400;font-size:19px}
+.mode{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--pearl);flex:none}
+.mode button{border:0;background:none;font-size:12px;font-weight:700;padding:7px 10px;color:var(--text-2);min-height:34px}
+.mode button.on{background:var(--raven);color:#fff}
+.sbody{flex:1;overflow:auto}
+.sfoot{padding:10px 16px 16px;border-top:1px solid var(--line);background:var(--bg);display:flex;gap:10px;align-items:center}
+
+/* ---------- version A: one page ---------- */
+.pg{padding:18px 20px 28px}
+.pg h2{font-weight:300;font-size:30px;line-height:1.12;letter-spacing:-.01em;margin:0 0 8px}
+.pg p.lead{font-family:var(--font-serif);font-size:17px;line-height:1.5;margin:0 0 18px;color:var(--text-2)}
+.sec-t{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);margin:26px 0 10px}
+.know{background:var(--pearl);border:1px solid var(--line);border-radius:18px;padding:4px 14px}
+.know li{display:flex;gap:12px;align-items:flex-start;font-family:var(--font-serif);font-size:16.5px;line-height:1.45;padding:12px 0;border-bottom:1px solid var(--line);list-style:none}
+.know li:last-child{border-bottom:0}
+.know ul{margin:0;padding:0}
+.know li img{width:30px;height:30px;flex:none}
+.quiz{background:var(--dawn);border-radius:18px;padding:16px;margin-top:14px}
+.quiz h3{font-weight:400;font-size:20px;margin:0 0 4px}
+.quiz p{font-family:var(--font-serif);font-size:14.5px;color:var(--text-2);margin:0 0 10px}
+.quiz .q{font-size:14px;font-weight:700;margin:12px 0 8px}
+.opt{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ventra);background:var(--pearl);color:var(--ventra);font-size:14px;font-weight:700;margin:0 6px 8px 0}
+.opt.on{background:var(--ventra);color:#fff}
+.result{background:var(--pearl);border-radius:14px;padding:14px;margin-top:8px;animation:rise .22s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.result,.bub{animation:none!important}}
+.result b{display:block;font-size:17px;margin-bottom:4px}
+.result p{font-family:var(--font-serif);font-size:15.5px;line-height:1.5;margin:0}
+.callout{background:#E7EAFD;border-radius:16px;padding:14px;font-family:var(--font-serif);font-size:15.5px;line-height:1.5;margin-top:14px}
+.callout b{font-family:var(--font-sans);display:block;margin-bottom:2px}
+.event{display:flex;gap:14px;align-items:center;background:var(--pearl);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:14px}
+.event .date{width:56px;height:62px;border-radius:12px;background:var(--solara);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.06em;flex:none}
+.event .date b{font-size:24px;font-weight:300}
+.event p{margin:0;font-size:15px;line-height:1.35}
+.event small{color:var(--text-2)}
+.faq{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;font-size:16px;font-weight:700;cursor:pointer;padding:6px 0}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pearl);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;color:var(--ventra);transition:transform var(--t-fast) var(--ease)}
+.faq details[open] summary i{transform:rotate(45deg)}
+.faq .ans{background:var(--dawn);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.faq .ans p{font-family:var(--font-serif);font-size:16px;line-height:1.5;margin:0}
+.voice{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;margin:8px 6px 0 0}
+.voice.src{background:rgba(255,255,255,.7)}
+.voice.woman{background:var(--woman-bg);color:var(--woman-text)}
+.link{background:none;border:0;padding:8px 0;color:var(--ventra);font-weight:700;font-size:14.5px;min-height:40px;text-align:left}
+.fork{display:flex;gap:10px;margin-top:14px}
+.fork button{flex:1;min-height:64px;border-radius:16px;border:1.5px solid var(--line);background:var(--pearl);text-align:left;padding:10px 12px;font-size:15px;font-weight:700}
+.fork small{display:block;font-weight:400;font-size:12.5px;color:var(--text-2);margin-top:2px}
+.quote{background:var(--pearl);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.quote p{font-family:var(--font-serif);font-size:16.5px;line-height:1.5;margin:0}
+.btn{display:flex;align-items:center;justify-content:center;flex:1;min-height:52px;border-radius:999px;border:2px solid var(--cs-red);background:var(--cs-red);color:#fff;font-weight:700;font-size:16px;transition:transform var(--t-fast) var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn.second{background:var(--pearl);color:var(--ventra);border-color:var(--ventra)}
+.donebtn{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 14px 0 8px;border-radius:999px;border:1.5px solid var(--line);background:var(--pearl);font-size:14px;font-weight:700;flex:none}
+.donebtn span{width:30px;height:30px;border-radius:50%;border:2px solid #CFC6BC;display:block}
+.donebtn img{width:32px;height:32px;display:none}
+.donebtn[aria-pressed="true"] span{display:none}.donebtn[aria-pressed="true"] img{display:block}
+
+/* ---------- version B and Ask tab: chat ---------- */
+.chat{display:flex;flex-direction:column;height:100%}
+.msgs{flex:1;overflow:auto;padding:16px 14px 8px}
+.bub{max-width:86%;border-radius:18px;padding:11px 14px;margin:0 0 10px;font-size:15.5px;line-height:1.5;animation:rise .22s var(--ease)}
+.bub.ai{background:var(--pearl);border:1px solid var(--line);border-bottom-left-radius:6px;font-family:var(--font-serif)}
+.bub.me{margin-left:auto;background:var(--cs-red);color:#fff;border-bottom-right-radius:6px}
+.bub .who{display:block;font-family:var(--font-sans);font-size:11.5px;font-weight:700;color:var(--text-2);margin-bottom:3px}
+.bub ul{margin:6px 0 0;padding:0}
+.bub li{list-style:none;display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
+.bub li img{width:26px;height:26px;flex:none}
+.bub .voice.src{background:var(--source-bg);font-family:var(--font-sans)}
+.bub .link{font-family:var(--font-sans)}
+.replies{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:0 0 12px}
+.replies button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ventra);background:var(--pearl);color:var(--ventra);font-size:14px;font-weight:700}
+.sugg{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 2px;scrollbar-width:none}
+.sugg::-webkit-scrollbar{display:none}
+.sugg button{flex:none;max-width:200px;min-height:56px;text-align:left;border-radius:16px;border:1px solid var(--line);background:var(--pearl);padding:8px 12px;font-size:13.5px;font-weight:700;line-height:1.3}
+.sugg button small{display:block;font-weight:400;color:var(--text-2);font-size:12px}
+.sugg button.done{border-color:var(--ventra);color:var(--ventra)}
+.composer{padding:8px 14px 12px;background:var(--bg)}
+.inbox{display:flex;align-items:center;gap:8px;background:var(--pearl);border:1.5px solid var(--line);border-radius:26px;padding:5px 5px 5px 16px}
+.inbox input{flex:1;border:0;outline:0;font:inherit;font-size:16px;background:none;min-height:40px}
+.send{width:40px;height:40px;border-radius:50%;border:0;background:var(--cs-red);color:#fff;font-size:18px;font-weight:700;flex:none}
+.fine{font-size:11.5px;color:var(--text-2);text-align:center;margin:6px 0 0}
+.typing{display:inline-flex;gap:4px;padding:14px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#B8AEA4;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.3}}
+#v-ask{position:fixed;inset:0 0 58px;max-width:420px;margin:0 auto;min-height:0;background:var(--bg)}
+#v-ask.on{display:flex;flex-direction:column}
+.askhead{padding:16px 18px 4px}
+.askhead h1{font-weight:300;font-size:30px;margin:0}
+
+/* ---------- sheets etc ---------- */
+.scrim{position:fixed;inset:0;background:rgba(25,25,25,.35);z-index:20;display:none}
+.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:420px;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 20px 26px;z-index:21;transform:translate(-50%,100%);transition:transform var(--t-base) var(--ease);max-height:85vh;overflow:auto}
+.sheet.on{transform:translate(-50%,0)}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font-weight:400;font-size:24px;margin:0 0 12px}
+.pio{position:relative;aspect-ratio:1.6/1;border-radius:18px;overflow:hidden;background:var(--sand);box-shadow:0 10px 26px rgba(25,25,25,.14);margin-bottom:8px}
+.pio img{position:absolute}
+.pio .t{position:absolute;left:18px;bottom:16px;right:42%}
+.pio .t b{display:block;font-weight:300;font-size:30px;line-height:1;color:var(--neura)}
+.pio .t span{display:block;font-family:var(--font-serif);font-size:12.5px;line-height:1.35;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--raven);color:#fff;font-size:14px;padding:10px 16px;border-radius:999px;opacity:0;transition:opacity var(--t-fast) var(--ease);z-index:30;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.ph{padding:18px 20px 100px}
+.ph h1{font-weight:300;font-size:30px;margin:4px 0 12px}
+.filters{display:flex;gap:8px;overflow:auto;padding-bottom:6px;margin-bottom:10px}
+.filters button{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--pearl);padding:0 12px 0 6px;font-size:13.5px;font-weight:700}
+.filters button img{width:26px;height:26px}
+.filters button.on{background:var(--raven);color:#fff;border-color:var(--raven)}
+.note{font-size:12.5px;color:var(--text-2);line-height:1.45}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="view on" id="v-home" aria-label="Guide">
+  <div class="bar"><span class="brand">Trusted Connections</span>
+    <div class="bar-r"><button class="pill" aria-label="Language">EN&nbsp;&nbsp;ES</button><button class="pill" data-pass><img src="../assets/icons/pass-card.svg" alt="">Pass it on</button></div></div>
+  <div class="hello"><h1 id="hello"></h1><p id="sub"></p><span class="count" id="count"></span></div>
+  <div class="path" id="path"><svg class="th" id="th" aria-hidden="true"></svg></div>
+  <p class="feel">Something feels wrong right now, like a new lump? Don’t wait for your next visit. <b>Talk to Rosa today</b></p>
+</section>
+
+<section class="view" id="v-ask" aria-label="Ask">
+  <div class="askhead"><h1>Ask</h1></div>
+  <div class="chat" style="flex:1;min-height:0"><div class="msgs" id="askMsgs"></div><div class="sugg" id="askSugg"></div>
+    <div class="composer"><div class="inbox"><input id="askIn" aria-label="Your question" placeholder="Ask anything about mammograms"><button class="send" id="askGo" aria-label="Send">↑</button></div>
+    <p class="fine">Answers from Cedars and Rosa’s guide. Not medical advice.</p></div></div>
+</section>
+
+<section class="view" id="v-com" aria-label="Community">
+  <div class="ph"><h1>Community</h1><div class="filters" id="filters"></div><div id="posts"></div>
+  <p class="note" style="margin-top:12px">Names are hidden. Rosa reads every post before it goes up. These are women’s own experiences, not medical advice.</p></div>
+</section>
+
+<nav class="tabs" aria-label="Main">
+  <button data-tab="home" class="on"><img src="../assets/shapes/stage-01-discover.svg" alt="">Guide</button>
+  <button data-tab="ask"><img src="../assets/icons/question.svg" alt="">Ask</button>
+  <button data-tab="com"><img src="../assets/icons/pass-card.svg" alt="">Community</button>
+</nav>
+
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Stage">
+  <div class="shead"><button class="x" id="close" aria-label="Close">×</button><img id="sIcon" alt=""><b id="sName"></b>
+    <div class="mode" role="group" aria-label="Prototype version"><button data-mode="page">Page</button><button data-mode="chat">Chat</button></div></div>
+  <div class="sbody" id="sbody"></div>
+  <div class="sfoot" id="sfoot"></div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+const A="../assets/";
+const STAGES=[
+ {k:"discover",n:"Discover",icon:"discover-magnifier",sub:"Is it for me? Is it free?",
+  title:"Is a mammogram for me?",lead:"For most women it is, and it can be free.",
+  know:[["check","Every 1 to 2 years from 40 to 74, even if you feel fine."],["clinic","It can be free with Every Woman Counts."],["phone","Rosa can answer your questions first."]],
+  quiz:true,main:"Talk it over with Rosa",
+  qs:[["Why go if I feel fine?","Most breast cancers a mammogram finds don’t cause symptoms yet. Finding it early makes treatment easier.","American Cancer Society",14],
+      ["Is it really free?","For most women 40 and over without insurance, yes. Every Woman Counts pays for it.","Every Woman Counts",21],
+      ["Does it hurt?","Most women feel strong pressure for a few seconds for each picture.","Rosa’s guide",23],
+      ["Do I need papers?","Every Woman Counts does not ask about immigration status.","Every Woman Counts",9],
+      ["Does it give you cancer?","No. It uses a very small amount of x-ray, less than a few months of natural background.","American Cancer Society",6]],
+  women:[["“I felt fine, so I almost didn’t go. I’m glad I did.”","A woman in Arvin"],["“I thought it would cost money. Rosa signed me up in one call.”","A woman in Lamont"]]},
+ {k:"schedule",n:"Schedule",icon:"schedule-calendar",sub:"Book a time",
+  title:"Book your visit",lead:"Rosa can book it with you, often in one call.",
+  know:[["phone","Text Rosa or call the clinic."],["check","Have an ID ready, and insurance if you have it."],["question","Ask for a free interpreter if you want one."]],
+  event:["NOV","14","Free screening day, St. Mary’s Church, Delano","No appointment needed. 9 am to 1 pm."],main:"Text Rosa to book",
+  qs:[["How do I book without insurance?","Rosa can sign you up for Every Woman Counts and book with you.","Every Woman Counts",11],
+      ["Can I go on a Saturday?","Some clinics and screening days are open on Saturdays. Rosa can find one near you.","Rosa’s guide",6],
+      ["Can Rosa call with me?","Yes. She can call with you, or call for you.","Rosa’s guide",9],
+      ["Do I need a doctor’s note?","Not always. Many clinics book a screening mammogram without one. Rosa can check.","Cedars",7],
+      ["How far is the nearest clinic?","Rosa can find the closest one and help with a ride.","Rosa’s guide",5]],
+  women:[["“Rosa called the clinic with me. It took 5 minutes.”","A woman in Delano"]]},
+ {k:"screen",n:"Screen",icon:"screen-gown",sub:"Getting ready, and the day",
+  title:"Get ready for the day",lead:"It takes about 30 minutes. You can bring someone.",
+  know:[["check","Skip deodorant and powder that morning."],["check","Wear a top with pants or a skirt."],["car","Plan about 30 minutes there."]],
+  main:"Add my visit to my calendar",mainCal:true,
+  qs:[["Does it hurt?","Most women feel strong pressure for a few seconds for each picture. You can ask them to stop.","Rosa’s guide",23],
+      ["What should I wear?","A top with pants or a skirt, so you only take off the top.","Cedars",8],
+      ["Can I bring my kids?","Someone can come with you, but children usually wait outside the room.","Cedars",12],
+      ["Will a woman do it?","Most technologists are women. You can ask for one when you book.","Cedars",10],
+      ["Can I ask them to stop?","Yes. You can ask for a pause at any time.","Rosa’s guide",4]],
+  women:[["“My daughter came with me. It made it easier.”","A woman in Lamont"],["“It was over before I got nervous.”","A woman in Wasco"]]},
+ {k:"follow",n:"Follow up",icon:"followup-letter",sub:"Results, and next time",
+  title:"Get your results",lead:"Most results are normal.",
+  know:[["phone","Results often show in MyChart within a few days."],["calendar","A letter comes within 30 days."],["calendar","Plan your next one in 1 to 2 years."]],
+  callback:"About 1 in 10 women are called back for a closer look. Most of them don’t have cancer. Rosa can go with you.",main:"Open MyChart",
+  qs:[["Where do I see my result?","In MyChart, Cedars’ patient site. We can’t see your result here.","Cedars",15],
+      ["What if they call me back?","It usually means they want a closer look. Most women called back don’t have cancer.","American Cancer Society",19],
+      ["What does “dense breasts” mean?","It’s common and not a disease. It can make pictures harder to read. Ask your doctor if you need another test.","California law",10],
+      ["When is my next one?","Every 1 to 2 years from 40 to 74. Your doctor can tell you which.","USPSTF",8],
+      ["Will a follow-up cost money?","Every Woman Counts can cover follow-up tests too. Ask Rosa to check.","Every Woman Counts",7]],
+  women:[["“The waiting was the worst part. Rosa texted me every few days.”","A woman in Wasco"]]}
+];
+const AGES=["Under 40","40 to 49","50 to 74","75 or older"];
+const LAST=["Never","In the last year","1 to 2 years ago","More than 2 years ago","Not sure"];
+function verdict(a,l){
+  if(a===0)return["Most women start at 40","If your mother or sister had breast cancer, ask a doctor about starting earlier.",false];
+  if(a===3)return["It depends on your health","After 75, ask your doctor or Rosa whether to keep going.",false];
+  if(l===1)return["You’re probably not due yet","Plan your next one 1 to 2 years after your last. We can add a reminder.",false];
+  if(l===2)return["You may be due now","Many women go every 1 or 2 years. Rosa can check and book with you.",true];
+  return["Now is a good time to go","It can be free with Every Woman Counts. Rosa can book with you.",true];
+}
+
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let done=store.get("tc5-done",[]);
+let mode=new URLSearchParams(location.search).get("mode")||store.get("tc5-mode","page");
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1700)};
+const isDone=k=>done.includes(k);
+function toggleDone(k){done=isDone(k)?done.filter(x=>x!==k):[...done,k];store.set("tc5-done",done);if(isDone(k))toast("Marked as done");}
+
+/* ---------- home ---------- */
+function renderHome(){
+  const n=done.length, cur=STAGES.findIndex(s=>!isDone(s.k));
+  $("hello").textContent=n===0?"Hi. Glad you’re here.":n===4?"You’re all set.":"Welcome back.";
+  $("sub").textContent=n===4?"Plan your next one in 1 to 2 years, and pass it on to someone you love.":"Your mammogram in four stages. Every 1 to 2 years from 40 to 74, even if you feel fine. Tap a stage to open it, or tick it when it’s done.";
+  $("count").textContent=n?`${n} of 4 done`:"";
+  const p=$("path");p.querySelectorAll(".stop").forEach(e=>e.remove());
+  STAGES.forEach((s,i)=>{
+    const d=isDone(s.k), now=i===cur;
+    const el=document.createElement("div");
+    el.className="stop"+(i%2?" r":"")+(now?" now":"");
+    el.innerHTML=`<div class="plate"><button class="open" data-open="${i}" aria-label="Open ${s.n}"><img src="${A}stage-icons/${s.icon}.png" alt=""></button>
+      <button class="tick" data-tick="${s.k}" aria-pressed="${d}" aria-label="${s.n} done"><span></span><img src="${A}icons/check.svg" alt=""></button></div>
+      <button class="lbl" data-open="${i}"><b>${s.n}</b><span>${s.sub}</span>${d?'<em class="done">Done</em>':now?`<em>${n?"Continue":"Start here"} ›</em>`:""}</button>`;
+    p.appendChild(el);
+  });
+  p.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openStage(+b.dataset.open));
+  p.querySelectorAll("[data-tick]").forEach(b=>b.onclick=()=>{toggleDone(b.dataset.tick);renderHome()});
+  requestAnimationFrame(drawThread);
+}
+function drawThread(){
+  const p=$("path"),pr=p.getBoundingClientRect();
+  const c=[...p.querySelectorAll(".open")].map(m=>{const r=m.getBoundingClientRect();return[r.left-pr.left+r.width/2,r.top-pr.top+r.height/2]});
+  if(c.length<2)return;
+  let d=`M${c[0][0]} ${c[0][1]}`;
+  for(let i=1;i<c.length;i++){const[x0,y0]=c[i-1],[x1,y1]=c[i],my=(y0+y1)/2;d+=` C ${x0} ${my}, ${x1} ${my}, ${x1} ${y1}`}
+  $("th").innerHTML=`<path d="${d}" fill="none" stroke="#DC1E34" stroke-width="4" stroke-linecap="round"/>`;
+}
+window.addEventListener("resize",drawThread);
+
+/* ---------- stage ---------- */
+let cur=0;
+function openStage(i){cur=i;const s=STAGES[i];$("sIcon").src=`${A}stage-icons/${s.icon}.png`;$("sName").textContent=s.n;renderStage();$("stage").classList.add("on")}
+function closeStage(){$("stage").classList.remove("on");renderHome()}
+$("close").onclick=closeStage;
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;store.set("tc5-mode",mode);renderStage()});
+function renderStage(){
+  document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("on",b.dataset.mode===mode));
+  $("sfoot").style.display="flex";
+  mode==="chat"?renderChatStage():renderPageStage();
+}
+function footHTML(s){
+  return `<button class="donebtn" id="doneBtn" aria-pressed="${isDone(s.k)}"><span></span><img src="${A}icons/check.svg" alt="">${isDone(s.k)?"Done":"Mark done"}</button><button class="btn" id="mainBtn">${s.main}</button>`;
+}
+function wireFoot(s){
+  $("doneBtn").onclick=()=>{toggleDone(s.k);$("sfoot").innerHTML=footHTML(s);wireFoot(s)};
+  $("mainBtn").onclick=()=>toast(s.mainCal?"Added to your calendar":s.main==="Open MyChart"?"Opens MyChart":"Opens Messages to Rosa");
+}
+
+/* version A: everything on one page */
+function quizHTML(){return `<div class="quiz" id="quiz"><h3>Am I due?</h3><p>Two quick questions. Nothing is saved or sent.</p>
+  <div class="q">How old are you?</div><div>${AGES.map((a,i)=>`<button class="opt" data-age="${i}">${a}</button>`).join("")}</div>
+  <div class="q">When was your last mammogram?</div><div>${LAST.map((a,i)=>`<button class="opt" data-last="${i}">${a}</button>`).join("")}</div><div id="qres"></div></div>`}
+function wireQuiz(){
+  let a=null,l=null;const q=$("quiz");if(!q)return;
+  const upd=()=>{q.querySelectorAll("[data-age]").forEach(b=>b.classList.toggle("on",+b.dataset.age===a));q.querySelectorAll("[data-last]").forEach(b=>b.classList.toggle("on",+b.dataset.last===l));
+    if(a!==null&&(l!==null||a===0||a===3)){const[t,p,book]=verdict(a,l);$("qres").innerHTML=`<div class="result"><b>${t}</b><p>${p}</p>${book?'<button class="link" data-rosa>Text Rosa to book ›</button>':""}</div>`;$("qres").querySelectorAll("[data-rosa]").forEach(b=>b.onclick=()=>toast("Opens Messages to Rosa"))}};
+  q.querySelectorAll("[data-age]").forEach(b=>b.onclick=()=>{a=+b.dataset.age;upd()});
+  q.querySelectorAll("[data-last]").forEach(b=>b.onclick=()=>{l=+b.dataset.last;upd()});
+}
+function renderPageStage(){
+  const s=STAGES[cur];
+  $("sbody").innerHTML=`<div class="pg"><h2>${s.title}</h2><p class="lead">${s.lead}</p>
+   <div class="know"><ul>${s.know.map(([ic,t])=>`<li><img src="${A}icons/${ic}.svg" alt="">${t}</li>`).join("")}</ul></div>
+   ${s.quiz?quizHTML():""}
+   ${s.callback?`<div class="callout"><b>If they call you back</b>${s.callback}</div>`:""}
+   ${s.event?`<div class="event"><div class="date">${s.event[0]}<b>${s.event[1]}</b></div><div><p><b>${s.event[2]}</b></p><small>${s.event[3]}</small><br><button class="link" data-cal style="padding:4px 0;min-height:0">Add to calendar</button></div></div>`:""}
+   <div class="sec-t">Questions women ask</div>
+   <div class="faq">${s.qs.map(([q,a,src,n])=>`<details><summary>${q}<i aria-hidden="true">+</i></summary><div class="ans"><p>${a}</p><span class="voice src">${src}</span><br><button class="link" data-com>${n} women talked about this ›</button></div></details>`).join("")}</div>
+   <div class="sec-t">Have a different question?</div>
+   <div class="fork"><button data-ai>Get an answer now<small>From Cedars and Rosa’s guide</small></button><button data-rosa>Text Rosa<small>A real person, same day</small></button></div>
+   <div class="sec-t">What women say</div>
+   ${s.women.map(([q,w])=>`<div class="quote"><p>${q}</p><span class="voice woman">${w}</span></div>`).join("")}
+   <button class="link" data-com>More in Community ›</button></div>`;
+  $("sfoot").innerHTML=footHTML(s);wireFoot(s);wireQuiz();
+  const b=$("sbody");b.scrollTop=0;
+  b.querySelectorAll("[data-cal]").forEach(x=>x.onclick=()=>toast("Added to your calendar"));
+  b.querySelectorAll("[data-com]").forEach(x=>x.onclick=()=>{closeStage();comStage=cur;tab("com")});
+  b.querySelectorAll("[data-rosa]").forEach(x=>x.onclick=()=>toast("Opens Messages to Rosa"));
+  b.querySelectorAll("[data-ai]").forEach(x=>x.onclick=()=>{mode="chat";store.set("tc5-mode",mode);renderStage();setTimeout(()=>$("cIn")&&$("cIn").focus(),250)});
+}
+
+/* version B: the stage as a conversation */
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function bubble(box,html,me){box.insertAdjacentHTML("beforeend",`<div class="bub ${me?"me":"ai"}">${me?"":'<span class="who">Guide</span>'}${html}</div>`);box.scrollTop=box.scrollHeight}
+function aiSay(box,html,then){
+  if(reduce){bubble(box,html);then&&then();return}
+  box.insertAdjacentHTML("beforeend",`<div class="bub ai typing" id="typ"><i></i><i></i><i></i></div>`);box.scrollTop=box.scrollHeight;
+  setTimeout(()=>{const t=$("typ");t&&t.remove();bubble(box,html);then&&then()},550);
+}
+function answerHTML(q){return `${q[1]}<br><span class="voice src">${q[2]}</span><br><button class="link" data-com>${q[3]} women talked about this ›</button>`}
+function respond(box,text,stageIdx,after){
+  if(/lump|bleed|pain|bulto|sangr/i.test(text)){aiSay(box,`<b style="font-family:var(--font-sans)">This needs a real person.</b> I won’t answer this one. Please text Rosa or call your clinic today.<br><button class="link" data-rosa>Text Rosa ›</button>`,after);return}
+  const all=stageIdx===null?STAGES.flatMap(s=>s.qs):STAGES[stageIdx].qs;
+  const hit=all.find(q=>q[0].toLowerCase()===text.toLowerCase())||STAGES.flatMap(s=>s.qs).find(q=>text.toLowerCase().split(/\W+/).filter(w=>w.length>3).some(w=>q[0].toLowerCase().includes(w)));
+  aiSay(box,hit?answerHTML(hit):`(Prototype) I’d answer this from Cedars and Rosa’s guide. If I’m not sure, I’ll say so and suggest texting Rosa.<br><button class="link" data-rosa>Text Rosa ›</button>`,after);
+}
+function wireLinks(box){
+  box.querySelectorAll("[data-com]").forEach(x=>x.onclick=()=>{closeStage();comStage=cur;tab("com")});
+  box.querySelectorAll("[data-rosa]").forEach(x=>x.onclick=()=>toast("Opens Messages to Rosa"));
+}
+function renderChatStage(){
+  const s=STAGES[cur];
+  $("sbody").innerHTML=`<div class="chat"><div class="msgs" id="cMsgs"></div></div>`;
+  $("sfoot").style.display="block";
+  $("sfoot").innerHTML=`<div class="sugg" id="cSugg" style="padding:0 0 8px"></div><div class="inbox"><input id="cIn" aria-label="Your question" placeholder="Ask about ${s.n.toLowerCase()}"><button class="send" id="cGo" aria-label="Send">↑</button></div><p class="fine">Answers from Cedars and Rosa’s guide. Not medical advice.</p>`;
+  const box=$("cMsgs");
+  const asked=new Set();
+  const sugg=()=>{$("cSugg").innerHTML=s.qs.filter(q=>!asked.has(q[0])).slice(0,4).map(q=>`<button data-sq="${q[0]}">${q[0]}</button>`).join("")
+     +`<button class="done" data-sdone>${isDone(s.k)?"Done":"I’ve done this stage"}<small>Tick it off</small></button><button data-srosa>Text Rosa<small>A real person</small></button>`;
+    $("cSugg").querySelectorAll("[data-sq]").forEach(b=>b.onclick=()=>send(b.dataset.sq));
+    $("cSugg").querySelector("[data-sdone]").onclick=()=>{if(!isDone(s.k))toggleDone(s.k);bubble(box,"I’ve done this stage.",true);aiSay(box,`Nice work. ${s.n} is ticked off.${STAGES[cur+1]?` Next is <b>${STAGES[cur+1].n}</b>: ${STAGES[cur+1].sub.toLowerCase()}.`:" Plan your next one in 1 to 2 years."}`);sugg()};
+    $("cSugg").querySelector("[data-srosa]").onclick=()=>toast("Opens Messages to Rosa");};
+  const send=t=>{if(!t.trim())return;asked.add(t);bubble(box,t.replace(/</g,"&lt;"),true);$("cIn").value="";sugg();respond(box,t,cur,()=>wireLinks(box))};
+  $("cGo").onclick=()=>send($("cIn").value);$("cIn").onkeydown=e=>{if(e.key==="Enter")send($("cIn").value)};
+  sugg();
+  aiSay(box,`<b style="font-family:var(--font-sans)">${s.title}</b> ${s.lead}<ul>${s.know.map(([ic,t])=>`<li><img src="${A}icons/${ic}.svg" alt="">${t}</li>`).join("")}</ul>`,()=>{
+    if(s.quiz){aiSay(box,"Want to check if you’re due? How old are you?",()=>quizChat(box))}
+    else if(s.callback){aiSay(box,`<b style="font-family:var(--font-sans)">If they call you back:</b> ${s.callback}`)}
+    else if(s.event){aiSay(box,`There’s a free screening day on <b>Nov 14</b> at St. Mary’s Church, Delano. No appointment needed.<br><button class="link" data-cal>Add to calendar ›</button>`,()=>box.querySelectorAll("[data-cal]").forEach(x=>x.onclick=()=>toast("Added to your calendar")))}
+  });
+}
+function quizChat(box){
+  const pills=(arr,key,cb)=>{box.insertAdjacentHTML("beforeend",`<div class="replies" id="rp">${arr.map((a,i)=>`<button data-${key}="${i}">${a}</button>`).join("")}</div>`);box.scrollTop=box.scrollHeight;
+    $("rp").querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=+b.dataset[key];$("rp").remove();bubble(box,arr[v],true);cb(v)})};
+  pills(AGES,"a",a=>{
+    if(a===0||a===3){const[t,p]=verdict(a,null);aiSay(box,`<b style="font-family:var(--font-sans)">${t}.</b> ${p}`);return}
+    aiSay(box,"When was your last mammogram?",()=>pills(LAST,"l",l=>{const[t,p,book]=verdict(a,l);aiSay(box,`<b style="font-family:var(--font-sans)">${t}.</b> ${p}${book?'<br><button class="link" data-rosa>Text Rosa to book ›</button>':""}`,()=>wireLinks(box))}));
+  });
+}
+
+/* ---------- Ask tab: chat with input at the bottom ---------- */
+function renderAsk(){
+  const box=$("askMsgs");if(box.dataset.started)return;box.dataset.started=1;
+  const k=STAGES.findIndex(s=>!isDone(s.k)),s=STAGES[k<0?0:k];
+  bubble(box,`Hi. Ask me anything about mammograms. I answer from Cedars and Rosa’s guide, and I’ll tell you when to talk to a person.`);
+  const asked=new Set();
+  const sugg=()=>{$("askSugg").innerHTML=s.qs.concat(STAGES[0].qs).filter((q,i,a)=>a.findIndex(x=>x[0]===q[0])===i&&!asked.has(q[0])).slice(0,5).map(q=>`<button data-sq="${q[0]}">${q[0]}<small>${s.n}</small></button>`).join("");
+    $("askSugg").querySelectorAll("[data-sq]").forEach(b=>b.onclick=()=>send(b.dataset.sq))};
+  const send=t=>{if(!t.trim())return;asked.add(t);bubble(box,t.replace(/</g,"&lt;"),true);$("askIn").value="";sugg();respond(box,t,null,()=>wireLinks(box))};
+  $("askGo").onclick=()=>send($("askIn").value);$("askIn").onkeydown=e=>{if(e.key==="Enter")send($("askIn").value)};
+  sugg();
+}
+
+/* ---------- sheets, tabs, community ---------- */
+function openSheet(html){$("sheet").innerHTML=`<div class="grab"></div>`+html;$("scrim").style.display="block";requestAnimationFrame(()=>$("sheet").classList.add("on"))}
+function closeSheet(){$("sheet").classList.remove("on");setTimeout(()=>$("scrim").style.display="none",240)}
+$("scrim").onclick=closeSheet;
+function openPass(){
+  openSheet(`<h3>Pass it on</h3><div class="pio"><img src="${A}shapes/var-raven-butterfly.svg" style="width:52%;left:-14%;top:-22%"><img src="${A}shapes/stage-04-follow-up.svg" style="width:40%;right:6%;top:-8%"><img src="${A}shapes/var-neura-star.svg" style="width:34%;right:-8%;bottom:-14%"><div class="t"><b>Pass It On</b><span>Free for most women 40 and over. Rosa can help you book.</span></div></div>
+   <p class="note" style="margin:8px 0 10px;font-size:14px">It goes from your own phone, with your name.</p><button class="btn" id="shareNow" style="width:100%">Send by text or WhatsApp</button>`);
+  $("shareNow").onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Pass it on",text:"Free for most women 40 and over. This guide helped me:",url:location.href});else toast("Opens your phone’s share menu")}catch(e){}closeSheet()};
+}
+document.querySelectorAll("[data-pass]").forEach(b=>b.onclick=openPass);
+let comStage=null;
+function tab(t){
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+  if(t==="home")renderHome(); if(t==="ask")renderAsk(); if(t==="com")renderCom();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{comStage=null;tab(b.dataset.tab)});
+function renderCom(){
+  const c=STAGES.findIndex(s=>!isDone(s.k)),k=comStage!==null?comStage:(c<0?0:c);
+  $("filters").innerHTML=STAGES.map((s,i)=>`<button class="${i===k?'on':''}" data-f="${i}"><img src="${A}stage-icons/${s.icon}.png" alt="">${s.n}</button>`).join("");
+  $("filters").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{comStage=+b.dataset.f;renderCom()});
+  const s=STAGES[k];
+  $("posts").innerHTML=s.women.map(([q,w])=>`<div class="quote"><p>${q}</p><span class="voice woman">${w}</span></div>`).join("")
+   +s.qs.slice(0,3).map(q=>`<div class="quote"><p style="font-family:var(--font-sans);font-weight:700;font-size:16px">${q[0]}</p><span class="voice woman">${q[3]} replies</span></div>`).join("");
+}
+renderHome();
+</script>
+</body>
+</html>

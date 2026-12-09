@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trusted Connections Design System</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+a{color:var(--link)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--cs-red);outline-offset:2px}
+
+/* page layout */
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav.side{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px;border-right:1px solid var(--line)}
+nav.side .brand{display:flex;gap:10px;align-items:center;margin-bottom:22px}
+nav.side .brand img{width:34px}
+nav.side .brand b{font-weight:400;font-size:15px;line-height:1.2}
+nav.side a{display:block;color:var(--text-2);text-decoration:none;font-size:14px;padding:6px 8px;border-radius:8px}
+nav.side a:hover{background:var(--pearl);color:var(--text)}
+nav.side .ver{margin-top:20px;font-size:12px;color:var(--text-2)}
+main{padding:40px 48px 120px;min-width:0}
+section{padding:56px 0 8px;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0;padding-top:0}
+.eyebrow{font-size:var(--fs-label);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--neura);margin:0 0 10px}
+h1.page{font-weight:300;font-size:56px;line-height:1.02;letter-spacing:-.02em;margin:0 0 16px}
+h2.sec{font-weight:300;font-size:36px;line-height:1.1;letter-spacing:-.01em;margin:0 0 10px}
+h3{font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:32px 0 12px}
+p.lead{font-family:var(--font-serif);font-size:19px;line-height:1.55;max-width:720px;margin:0 0 18px}
+p.note,li.note{font-family:var(--font-serif);font-size:16px;line-height:1.55;color:var(--text-2);max-width:720px}
+.rules{font-family:var(--font-serif);font-size:16px;line-height:1.55;max-width:760px;padding-left:20px}
+.rules li{margin-bottom:6px}
+.rules b{font-family:var(--font-sans)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.box{background:var(--pearl);border:1px solid var(--line);border-radius:var(--r-card);padding:18px}
+.cap{font-size:13px;color:var(--text-2);line-height:1.45;margin-top:8px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--pearl);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center}
+.hero .art{position:relative;height:360px;border-radius:24px;overflow:hidden;background:var(--pearl)}
+.hero .art img{position:absolute}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}nav.side{display:none}main{padding:24px 18px 80px}.g3,.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr}h1.page{font-size:40px}}
+
+/* keywords */
+.kw{background:var(--pearl);border-radius:var(--r-card);padding:16px;border:1px solid var(--line)}
+.kw img{width:56px;height:56px}
+.kw b{display:block;font-weight:700;letter-spacing:.06em;font-size:13px;margin:10px 0 4px}
+.kw p{margin:0;font-family:var(--font-serif);font-size:14.5px;line-height:1.45;color:var(--text-2)}
+
+/* colour */
+.sw{border-radius:var(--r-card);overflow:hidden;border:1px solid var(--line);background:var(--pearl)}
+.sw .chip{height:96px;display:flex;align-items:flex-end;padding:10px 12px;font-size:13px;font-weight:700}
+.sw .meta{padding:10px 12px;font-size:12.5px;line-height:1.45;color:var(--text-2)}
+.sw .meta b{color:var(--text);font-size:14px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;border-radius:999px;padding:2px 7px;margin-top:4px}
+.tag.ok{background:#E3F1E1;color:#245B21}.tag.no{background:#F7E1E1;color:#8A1C1C}
+table.ct{border-collapse:collapse;font-size:13px;width:100%;max-width:760px;background:var(--pearl);border-radius:12px;overflow:hidden}
+table.ct th,table.ct td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+table.ct td.pass{color:#245B21;font-weight:700}table.ct td.fail{color:#8A1C1C;font-weight:700}
+
+/* type */
+.spec{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)}
+.spec .k{font-size:12px;color:var(--text-2);line-height:1.5}
+.t-display{font-family:var(--font-display);font-weight:400;font-size:var(--fs-display);line-height:var(--lh-display)}
+.t-h1{font-family:var(--font-display);font-weight:400;font-size:var(--fs-h1);line-height:var(--lh-h1)}
+.t-h2{font-family:var(--font-display);font-weight:400;font-size:var(--fs-h2);line-height:var(--lh-h2)}
+.t-label{font-weight:700;font-size:var(--fs-label);letter-spacing:.08em;text-transform:uppercase}
+.t-body{font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body)}
+.t-ui{font-size:var(--fs-ui);line-height:var(--lh-ui)}
+.t-small{font-size:var(--fs-small);color:var(--text-2)}
+
+/* stages */
+.stage{text-align:center}
+.stage img{width:120px;height:120px}
+.stage b{display:block;font-size:13px;letter-spacing:.08em;margin-top:10px}
+.stage p{font-family:var(--font-serif);font-size:14.5px;line-height:1.45;color:var(--text-2);margin:6px 0 0}
+.vars{display:flex;flex-wrap:wrap;gap:18px}
+.vars figure{margin:0;text-align:center;font-size:12px;color:var(--text-2);width:110px}
+.vars img{width:90px;height:90px;display:block;margin:0 auto 6px}
+
+/* patterns built from the same shapes */
+.pat{border-radius:var(--r-card);overflow:hidden;display:grid;aspect-ratio:1/1}
+.pat img{width:100%;height:100%;display:block}
+.pat.regular{grid-template-columns:repeat(3,1fr);background:var(--neura)}
+.pat.diverse{grid-template-columns:repeat(4,1fr);background:var(--dawn);gap:4px;padding:4px}
+.pat.evolving{grid-template-columns:repeat(4,1fr)}
+.pat.evolving div:nth-child(4n+1){background:var(--sand)}.pat.evolving div:nth-child(4n+2){background:var(--dawn)}.pat.evolving div:nth-child(4n+3){background:#E3E7FD}.pat.evolving div:nth-child(4n+4){background:var(--solara)}
+.pat.evolving div{padding:6px}
+
+/* thread */
+.thread{background:var(--pearl);border:1px solid var(--line);border-radius:var(--r-card);padding:20px}
+
+/* icons */
+.icons{display:flex;flex-wrap:wrap;gap:18px}
+.icons figure{margin:0;width:100px;text-align:center;font-size:12px;color:var(--text-2)}
+.icons img{width:56px;height:56px;display:block;margin:0 auto 6px}
+
+/* photos */
+.ph{border-radius:var(--r-card);overflow:hidden;background:var(--pearl);border:1px solid var(--line)}
+.ph img{width:100%;height:220px;object-fit:cover;display:block}
+.ph p{margin:0;padding:10px 12px;font-size:13px;color:var(--text-2);line-height:1.45}
+
+/* ===== components ===== */
+.demo{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:22px}
+.demo.phone{max-width:380px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:0 22px;border-radius:var(--r-chip);border:2px solid var(--action);background:var(--action);color:var(--on-action);font-weight:700;font-size:16px;transition:transform var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn.block{display:flex;width:100%}
+.btn.second{background:var(--pearl);color:var(--ventra);border-color:var(--ventra)}
+.btn.quiet{background:none;border-color:transparent;color:var(--ventra);padding:0 6px}
+.btn img{width:22px;height:22px}
+.chipx{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--pearl);font-size:13.5px;font-weight:700;margin:0 6px 8px 0}
+.chipx.on{background:var(--raven);color:#fff;border-color:var(--raven)}
+
+/* voice labels */
+.voice{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;margin:6px 6px 0 0}
+.voice.src{background:var(--source-bg);color:var(--text)}
+.voice.rosa{background:var(--rosa);color:#fff}
+.voice.woman{background:var(--woman-bg);color:var(--woman-text)}
+
+/* stage stepper */
+.stepper{display:flex;align-items:flex-start;position:relative;padding:4px 0 0}
+.stepper svg.th{position:absolute;left:30px;right:30px;top:12px;height:40px;width:calc(100% - 60px);overflow:visible}
+.st{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;position:relative;z-index:1;min-height:var(--tap)}
+.st .mk{width:56px;height:56px;border-radius:50%;position:relative;transition:transform var(--t-base) var(--ease),filter var(--t-base) var(--ease),opacity var(--t-base) var(--ease)}
+.st .mk img{width:100%;height:100%}
+.st.todo .mk{filter:grayscale(1);opacity:.35}
+.st.now .mk{transform:scale(1.08);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--raven)}
+.st .done{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--raven);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+.st span.n{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
+.st.now span.n{color:var(--text)}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:16px}
+.answer{background:var(--answer-bg);border-radius:var(--r-card);padding:14px 16px}
+.answer .q{font-weight:700;font-size:16px;margin:0 0 6px}
+.answer .a{font-family:var(--font-serif);font-size:16px;line-height:1.5;margin:0}
+.answer .disc{font-size:12px;color:var(--text-2);margin-top:8px}
+.qrow{display:flex;justify-content:space-between;align-items:center;min-height:var(--tap);padding:0 2px;border-bottom:1px solid var(--line);font-size:15px;font-weight:700}
+.qrow small{font-weight:400;color:var(--text-2);font-size:12.5px;display:block}
+.post p{font-family:var(--font-serif);font-size:16px;line-height:1.5;margin:0 0 4px}
+.event{display:flex;gap:14px;align-items:center}
+.event .date{width:58px;height:64px;border-radius:14px;background:var(--highlight-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.06em}
+.event .date b{font-size:24px;font-weight:300;letter-spacing:0}
+.event p{margin:0;font-size:15px;line-height:1.35}
+.event small{color:var(--text-2);font-size:13px}
+.notice{border:2px solid var(--cs-red);border-radius:var(--r-card);padding:14px 16px;background:var(--pearl)}
+.notice b{display:block;font-size:16px;margin-bottom:4px}
+.notice p{margin:0 0 10px;font-family:var(--font-serif);font-size:15.5px;line-height:1.5}
+.ask{display:flex;gap:8px;align-items:center;background:var(--pearl);border:1.5px solid var(--line);border-radius:var(--r-input);padding:6px 6px 6px 14px}
+.ask input{flex:1;border:0;outline:0;font:inherit;font-size:16px;min-height:38px;background:none}
+.ask button{border:0;border-radius:11px;background:var(--action);color:#fff;font-weight:700;padding:0 14px;min-height:38px}
+.tabbar{display:flex;background:var(--pearl);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 12px;font-size:12px;font-weight:700;color:var(--text-2)}
+.tabbar div.on{color:var(--ventra)}
+.tabbar img{width:26px;height:26px}
+.tabbar div:not(.on) img{filter:grayscale(1);opacity:.5}
+.toast{display:inline-block;background:var(--raven);color:#fff;border-radius:999px;padding:9px 16px;font-size:14px}
+
+/* pass it on card (digital) */
+.pio{position:relative;aspect-ratio:1.6/1;border-radius:20px;overflow:hidden;background:var(--sand);box-shadow:0 12px 30px rgba(25,25,25,.12)}
+.pio img.s{position:absolute}
+.pio .txt{position:absolute;left:22px;bottom:20px;right:40%}
+.pio .txt .t{font-weight:300;font-size:34px;line-height:1;color:var(--neura);letter-spacing:-.01em}
+.pio .txt p{font-family:var(--font-serif);font-size:13px;line-height:1.4;margin:8px 0 0;color:var(--raven)}
+
+.tp img{width:100%;border-radius:var(--r-card);border:1px solid var(--line);display:block}
+.log{font-family:var(--font-serif);font-size:15px;line-height:1.55}
+.log b{font-family:var(--font-sans)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="side" aria-label="Sections">
+  <div class="brand"><img src="assets/shapes/stage-01-discover.svg" alt=""><b>Trusted Connections<br>Design System</b></div>
+  <a href="#principles">Principles</a>
+  <a href="#colour">Colour</a>
+  <a href="#type">Type</a>
+  <a href="#stages">Stage marks</a>
+  <a href="#shapes">Shapes and patterns</a>
+  <a href="#thread">The thread line</a>
+  <a href="#icons">Icons</a>
+  <a href="#photos">Photography</a>
+  <a href="#voice">Words and voices</a>
+  <a href="#components">Web components</a>
+  <a href="#touchpoints">Touchpoints</a>
+  <a href="#log">Change log</a>
+  <p class="ver">v0.1, Nov 11 2026<br>From the team Figma, page “Week 9+”</p>
+</nav>
+
+<main>
+<section id="top">
+  <div class="hero">
+    <div>
+      <p class="eyebrow">TDS DesignMatters Cedars Studio</p>
+      <h1 class="page">Trusted Connections design system</h1>
+      <p class="lead">One set of colours, type, shapes, icons and parts for every touchpoint: the pass-it-on card, posters, the guide, appointment reminders, and the website. It starts from our Week 8 visual system and adds what the website needs.</p>
+      <p class="note">Everything on this page is built from the real files in Figma. The shapes and icons are the exported vectors, not redrawn.</p>
+    </div>
+    <div class="art" aria-hidden="true">
+      <img src="assets/shapes/var-raven-butterfly.svg" style="width:260px;left:-60px;top:-50px">
+      <img src="assets/shapes/stage-04-follow-up.svg" style="width:220px;right:-30px;top:20px">
+      <img src="assets/shapes/stage-02-schedule.svg" style="width:180px;left:70px;bottom:-40px">
+      <img src="assets/shapes/var-neura-star.svg" style="width:150px;right:40px;bottom:-30px">
+    </div>
+  </div>
+</section>
+
+<section id="principles">
+  <p class="eyebrow">01</p>
+  <h2 class="sec">Principles</h2>
+  <p class="lead">Our five visual keywords from the midterm, and what each one means when we design a screen.</p>
+  <div class="grid g5">
+    <div class="kw"><img src="assets/icons/clinic.svg" alt=""><b>FAMILIARITY</b><p>Real places in Kern County and people who look like her neighbours. No hospital stock images.</p></div>
+    <div class="kw"><img src="assets/icons/pass-card.svg" alt=""><b>CONNECTION</b><p>Every answer says who it comes from: Rosa, a clinic, or another woman.</p></div>
+    <div class="kw"><img src="assets/icons/check.svg" alt=""><b>REASSURANCE</b><p>Say hello first. Tell her what is common. No guilt, no countdowns.</p></div>
+    <div class="kw"><img src="assets/icons/location.svg" alt=""><b>CLARITY</b><p>One main action per screen. Plain words, one idea per sentence.</p></div>
+    <div class="kw"><img src="assets/shapes/stage-04-follow-up.svg" alt=""><b>CONTINUITY</b><p>The same four stage marks on paper and on the phone, joined by one red thread.</p></div>
+  </div>
+</section>
+
+<section id="colour">
+  <p class="eyebrow">02</p>
+  <h2 class="sec">Colour</h2>
+  <p class="lead">Sand and Pearl take most of the space. Cedars Red is for the one main action. The bright colours live inside the shapes, not in the text.</p>
+  <h3>Base</h3>
+  <div class="grid g4">
+    <div class="sw"><div class="chip" style="background:var(--sand)">Sand</div><div class="meta"><b>#F4F1EC</b><br>Page background</div></div>
+    <div class="sw"><div class="chip" style="background:var(--pearl)">Pearl</div><div class="meta"><b>#FFFFFF</b><br>Cards and sheets</div></div>
+    <div class="sw"><div class="chip" style="background:var(--raven);color:#fff">Raven</div><div class="meta"><b>#191919</b><br>All body text</div></div>
+    <div class="sw"><div class="chip" style="background:var(--stone);color:#fff">Stone</div><div class="meta"><b>#5E5752</b><br>Secondary text (added for the web)</div></div>
+  </div>
+  <h3>Action and accent</h3>
+  <div class="grid g4">
+    <div class="sw"><div class="chip" style="background:var(--cs-red);color:#fff">Cedars Red</div><div class="meta"><b>#DC1E34</b><br>Main button fill, the thread line<br><span class="tag ok">white text 4.9</span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--ventra);color:#fff">Ventra</div><div class="meta"><b>#BA0C20</b><br>Red text and links on Sand<br><span class="tag ok">5.9 on Sand</span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--neura);color:#fff">Neura</div><div class="meta"><b>#BA0D8D</b><br>Headline accents, labels<br><span class="tag ok">5.3 on Sand</span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--dawn)">Dawn</div><div class="meta"><b>#FCE9DA</b><br>Answer cards, warm tint</div></div>
+  </div>
+  <h3>Shape colours (never for text)</h3>
+  <div class="grid g4">
+    <div class="sw"><div class="chip" style="background:var(--helix);color:#fff">Helix</div><div class="meta"><b>#FB4238</b><br>Shapes, icons<br><span class="tag no">3.1 on Sand</span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--nova)">Nova</div><div class="meta"><b>#9FAFF8</b><br>Shapes, icons, tints<br><span class="tag no">1.9 on Sand</span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--solara)">Solara</div><div class="meta"><b>#F0FDB5</b><br>Halos, date blocks, highlights</div></div>
+    <div class="sw"><div class="chip" style="background:var(--petal)">Petal</div><div class="meta"><b>#F983DA</b><br>Inside shapes only</div></div>
+  </div>
+  <h3>Website colours (v0.2)</h3>
+  <div class="grid g5">
+    <div class="sw"><div class="chip" style="background:var(--nightfall);color:#fff">Nightfall</div><div class="meta"><b>#1D2567</b><br>Main buttons, links<br><span class="tag ok">13.9 on white</span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--mist)">Mist</div><div class="meta"><b>#EEF0FD</b><br>Soft buttons, chips</div></div>
+    <div class="sw"><div class="chip" style="background:var(--leaf);color:#fff">Leaf</div><div class="meta"><b>#24804F</b><br>Done check, finished path<br><span class="tag ok">4.9 on white</span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--sage)">Sage</div><div class="meta"><b>#EDF2E2</b><br>Done states (Cedars cool palette)</div></div>
+    <div class="sw"><div class="chip" style="background:var(--path)">Path</div><div class="meta"><b>#D3D9FB</b><br>Path line not yet done</div></div>
+  </div>
+  <h3>Rules</h3>
+  <ul class="rules">
+    <li><b>White page, not beige.</b> Sand stays for print and quiet panels.</li>
+    <li><b>No red buttons or red links on the website.</b> Red feels urgent. The main action is navy; everything else is a soft Mist button. Red only for the logo and for a symptom notice.</li>
+    <li><b>Done is green.</b> Leaf check on a Sage background, and the path turns green as steps are finished.</li>
+    <li><b>Colour never carries meaning alone.</b> A stage mark always has its name under it.</li>
+  </ul>
+</section>
+
+<section id="type">
+  <p class="eyebrow">03</p>
+  <h2 class="sec">Type</h2>
+  <p class="lead">v0.2: Georgia for headings and big words, Helvetica for reading text and anything she taps. (The print pieces keep the team’s Helvetica Light headlines.)</p>
+  <div class="spec"><div class="k">Display<br>Georgia 34/37</div><div class="t-display">Stay one step ahead.</div></div>
+  <div class="spec"><div class="k">Heading 1<br>Georgia 28/32</div><div class="t-h1">Your mammogram, step by step</div></div>
+  <div class="spec"><div class="k">Heading 2<br>Georgia 22/28</div><div class="t-h2">Get ready for the day</div></div>
+  <div class="spec"><div class="k">Label<br>Helvetica Bold 12, caps, +8%</div><div class="t-label">Screening support, every step of the way</div></div>
+  <div class="spec"><div class="k">Body<br>Helvetica 16/24</div><div class="t-body">Most women feel strong pressure for a few seconds for each picture. You can ask them to stop.</div></div>
+  <div class="spec"><div class="k">UI text<br>Helvetica 15/21</div><div class="t-ui">Add to calendar</div></div>
+  <div class="spec"><div class="k">Small<br>Helvetica 13</div><div class="t-small">Written from Cedars and Rosa’s guide. Not medical advice.</div></div>
+  <ul class="rules" style="margin-top:18px">
+    <li><b>Sentence case</b> for headings and buttons. Caps only for small labels.</li>
+    <li><b>Body text 16 px or more</b> on the phone. Many readers use English as a second language.</li>
+    <li><b>No “ · ” between words.</b> Separate with a line break or a different weight.</li>
+  </ul>
+</section>
+
+<section id="stages">
+  <p class="eyebrow">04</p>
+  <h2 class="sec">Stage marks</h2>
+  <p class="lead">Four shapes, one for each stage of screening. They appear in the same order on the guide, the poster and the website, so a woman who saw the poster recognises the website.</p>
+  <div class="grid g4">
+    <div class="stage"><img src="assets/shapes/stage-01-discover.svg" alt=""><b>01 DISCOVER</b><p>Learning she can go, and that it can be free</p></div>
+    <div class="stage"><img src="assets/shapes/stage-02-schedule.svg" alt=""><b>02 SCHEDULE</b><p>Booking, with Rosa or the clinic</p></div>
+    <div class="stage"><img src="assets/shapes/stage-03-screen.svg" alt=""><b>03 SCREEN</b><p>Getting ready, and the day itself</p></div>
+    <div class="stage"><img src="assets/shapes/stage-04-follow-up.svg" alt=""><b>04 FOLLOW UP</b><p>Results, call-backs, and the next one</p></div>
+  </div>
+  <ul class="rules" style="margin-top:24px">
+    <li><b>Stage marks only mean a stage.</b> Don't use them as decoration. Use the shape variations for that.</li>
+    <li><b>Never recolour them.</b> Show “not yet” with grey and lower opacity, not a different colour.</li>
+    <li><b>The website uses these four stages too.</b> Our earlier five steps fold into them: Decide becomes Discover, Book becomes Schedule, Get ready and the day become Screen, Results and Next time become Follow up.</li>
+  </ul>
+</section>
+
+<section id="shapes">
+  <p class="eyebrow">05</p>
+  <h2 class="sec">Shapes and patterns</h2>
+  <p class="lead">The variations stand for the diversity of women’s bodies and experiences. Use them for backgrounds, cards and moments of welcome.</p>
+  <div class="vars">
+    <figure><img src="assets/shapes/var-solara-bloom.svg" alt="">Solara Bloom</figure>
+    <figure><img src="assets/shapes/var-raven-butterfly.svg" alt="">Raven Butterfly</figure>
+    <figure><img src="assets/shapes/var-helix-quatrefoil.svg" alt="">Helix Quatrefoil</figure>
+    <figure><img src="assets/shapes/var-nova-daisy.svg" alt="">Nova Daisy</figure>
+    <figure><img src="assets/shapes/var-neura-star.svg" alt="">Neura Star</figure>
+    <figure><img src="assets/shapes/var-helix-star.svg" alt="">Helix Star</figure>
+    <figure><img src="assets/shapes/var-chroma-clover.svg" alt="">Helix Clover</figure>
+  </div>
+  <h3>Three patterns</h3>
+  <div class="grid g3">
+    <div><div class="pat regular" id="patR"></div><p class="cap"><b>Regular.</b> One shape repeated. For quiet backgrounds, like the reminder magnet.</p></div>
+    <div><div class="pat diverse" id="patD"></div><p class="cap"><b>Diverse.</b> Every shape different. For the poster and the pass-it-on card.</p></div>
+    <div><div class="pat evolving" id="patE"></div><p class="cap"><b>Evolving.</b> Each column is one stage. For anything about the journey.</p></div>
+  </div>
+</section>
+
+<section id="thread">
+  <p class="eyebrow">06</p>
+  <h2 class="sec">The thread line</h2>
+  <p class="lead">A single Cedars Red line that runs through the stages, as it does across the folded guide. On screen it joins the stage marks and shows how far she has come.</p>
+  <div class="thread">
+    <svg viewBox="0 0 900 120" width="100%" role="img" aria-label="Four stage marks joined by a red line">
+      <path d="M60 60 C 160 10, 220 110, 320 60 S 480 10, 580 60 S 740 110, 840 60" fill="none" stroke="#DC1E34" stroke-width="4" stroke-linecap="round"/>
+      <image href="assets/shapes/stage-01-discover.svg" x="20" y="20" width="80" height="80"/>
+      <image href="assets/shapes/stage-02-schedule.svg" x="280" y="20" width="80" height="80"/>
+      <image href="assets/shapes/stage-03-screen.svg" x="540" y="20" width="80" height="80"/>
+      <image href="assets/shapes/stage-04-follow-up.svg" x="800" y="20" width="80" height="80"/>
+    </svg>
+  </div>
+  <ul class="rules" style="margin-top:16px"><li><b>Solid line, 3 to 4 px, round ends.</b> Never dashed. To show “not reached yet”, make that part of the line light grey.</li></ul>
+</section>
+
+<section id="icons">
+  <p class="eyebrow">07</p>
+  <h2 class="sec">Icons</h2>
+  <p class="lead">Flat, filled, in the shape colours. Each icon means one thing everywhere.</p>
+  <div class="icons">
+    <figure><img src="assets/icons/calendar.svg" alt="">Appointment</figure>
+    <figure><img src="assets/icons/phone.svg" alt="">Text or call</figure>
+    <figure><img src="assets/icons/location.svg" alt="">Place</figure>
+    <figure><img src="assets/icons/car.svg" alt="">Getting there</figure>
+    <figure><img src="assets/icons/clinic.svg" alt="">Clinic</figure>
+    <figure><img src="assets/icons/pass-card.svg" alt="">Pass it on</figure>
+    <figure><img src="assets/icons/question.svg" alt="">Questions</figure>
+    <figure><img src="assets/icons/check.svg" alt="">Done</figure>
+  </div>
+  <ul class="rules" style="margin-top:16px">
+    <li><b>Sizes:</b> 24 px inside buttons, 32 px in lists, 56 px or more as a feature.</li>
+    <li><b>Always with a word.</b> No icon-only buttons except close (X) and back.</li>
+    <li><b>Still missing for the web:</b> chat (Ask), people (Community), share, home, close, back, sound. These should be drawn in the same flat style. Next step: draw them as vectors to match.</li>
+  </ul>
+</section>
+
+<section id="photos">
+  <p class="eyebrow">08</p>
+  <h2 class="sec">Photography</h2>
+  <p class="lead">Close to connection: documentary, eye level, natural light, everyday places. Two people, not one person alone in a clinic.</p>
+  <div class="grid g4">
+    <div class="ph"><img src="assets/photos/table-talk.jpg" alt="Two women talking at a table"><p>Talking it over, eye level</p></div>
+    <div class="ph"><img src="assets/photos/walking-together.jpg" alt="Two friends walking on a street"><p>Everyday places, together</p></div>
+    <div class="ph"><img src="assets/photos/passing-card.jpg" alt="A card passed from one hand to another"><p>Close detail of passing it on</p></div>
+    <div class="ph"><img src="assets/photos/cafe-talk.jpg" alt="Two women at a cafe table"><p>Natural light, real settings</p></div>
+  </div>
+  <h3>Treatment</h3>
+  <div class="grid g2" style="align-items:center">
+    <div class="ph"><img src="assets/photos/treatment-shapes.jpg" alt="Photo with brand shapes layered behind two women" style="height:300px"></div>
+    <ul class="rules">
+      <li><b>Shapes go behind or around people,</b> never over a face.</li>
+      <li><b>Bold flat colours, enlarged shapes,</b> clear expressions.</li>
+      <li><b>Real people and real places are real photos.</b> AI images only for flat illustrations, patterns and mock-ups.</li>
+      <li><b>Warm the grade</b> toward Dawn and Hickory, not cold blue.</li>
+      <li class="note">These sample photos are reference stock from our slides. For the final work we still need photos from Kern County.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="voice">
+  <p class="eyebrow">09</p>
+  <h2 class="sec">Words and voices</h2>
+  <p class="lead">She should always know who is speaking. Every answer carries one of three labels.</p>
+  <div class="grid g3">
+    <div class="card"><span class="voice src">Cedars and Rosa’s guide</span><p class="t-body" style="font-size:15.5px;margin:10px 0 0">Answers written from approved sources. The AI only rewords these and shows each source.</p></div>
+    <div class="card"><span class="voice rosa">Rosa, community health worker</span><p class="t-body" style="font-size:15.5px;margin:10px 0 0">A real person with her real name. Red, because she is the main trusted messenger.</p></div>
+    <div class="card"><span class="voice woman">A woman in Arvin</span><p class="t-body" style="font-size:15.5px;margin:10px 0 0">Another woman’s own experience. No names. Rosa reads every post before it goes up.</p></div>
+  </div>
+  <h3>Writing rules</h3>
+  <ul class="rules">
+    <li><b>Say it plainly.</b> No metaphors. A heading should be understood in one look.</li>
+    <li><b>Say hello before asking for anything.</b> Ask how she feels before giving tasks.</li>
+    <li><b>Screening is regular, not only for symptoms.</b> “Every 1 to 2 years from 40 to 74, even if you feel fine.”</li>
+    <li><b>Symptoms always go to a person.</b> The AI never answers “lump”, “bleeding” or “pain”.</li>
+    <li><b>Her results and appointments live in MyChart.</b> We link to it and never show them.</li>
+    <li><b>No guilt.</b> When she leaves: “Saved. Come back any time.”</li>
+    <li><b>Texts never name the test.</b> “Your next step is ready,” not “your mammogram.”</li>
+  </ul>
+</section>
+
+<section id="components">
+  <p class="eyebrow">10</p>
+  <h2 class="sec">Web components</h2>
+  <p class="lead">The parts of the phone website, built from the tokens above. They are live, so you can tap them.</p>
+
+  <h3>Buttons</h3>
+  <div class="demo">
+    <button class="btn">Text Rosa to book</button>
+    <button class="btn second">Add to calendar</button>
+    <button class="btn quiet">What women say ›</button>
+    <p class="cap">One red button per screen. Height at least 48 px. Pressing scales to 98 % for 160 ms.</p>
+  </div>
+
+  <h3>Stage stepper</h3>
+  <div class="demo">
+    <div class="stepper" id="stepper">
+      <svg class="th" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="5" x2="100" y2="5" stroke="#E4DED6" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round"/><line id="thDone" x1="0" y1="5" x2="33" y2="5" stroke="#DC1E34" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" style="transition:all var(--t-base) var(--ease)"/></svg>
+    </div>
+    <p class="cap">Tap a stage to mark “I’m here”. Earlier stages get a check, later ones turn grey. The red thread fills up to her stage.</p>
+  </div>
+
+  <h3>Choices and filters</h3>
+  <div class="demo">
+    <span class="chipx">A bit nervous</span><span class="chipx">Not sure I need one</span><span class="chipx on">Worried about cost</span><span class="chipx">No time</span><span class="chipx">Ready to go</span>
+  </div>
+
+  <h3>Answer card and questions list</h3>
+  <div class="grid g2">
+    <div class="demo">
+      <div class="answer">
+        <p class="q">Is it free?</p>
+        <p class="a">For most women 40 and over without insurance, yes. Every Woman Counts pays for it.</p>
+        <span class="voice src">Every Woman Counts</span><span class="voice src">Rosa’s guide</span>
+        <p class="disc">Written from these sources. Not medical advice.</p>
+      </div>
+    </div>
+    <div class="demo">
+      <p class="t-label" style="margin:0 0 4px;color:var(--text-2)">Questions women asked at this stage</p>
+      <div class="qrow"><span>Can I bring someone?<small>Rosa answered, 9 women replied</small></span>›</div>
+      <div class="qrow"><span>Does it hurt?<small>Rosa answered, 23 women replied</small></span>›</div>
+      <div class="qrow" style="border-bottom:0"><span style="color:var(--ventra)">Ask your own question</span>›</div>
+    </div>
+  </div>
+
+  <h3>Community post and event</h3>
+  <div class="grid g2">
+    <div class="demo"><div class="card post"><p>“The waiting was the worst part. Rosa texted me every few days.”</p><span class="voice woman">A woman in Wasco</span><span class="voice src">03 Screen</span></div></div>
+    <div class="demo"><div class="card event"><div class="date">NOV<b>14</b></div><div><p><b>Free screening day</b></p><small>St. Mary’s Church, Delano, 9 am to 1 pm</small><br><button class="btn quiet" style="min-height:36px;padding:0">Add to calendar</button></div></div></div>
+  </div>
+
+  <h3>Ask box, symptom notice, toast</h3>
+  <div class="grid g2">
+    <div class="demo"><div class="ask"><input aria-label="Your question" placeholder="Ask about this stage"><button>Ask</button></div><p class="cap">The AI box says where answers come from, right under it.</p><span class="toast">Saved. Come back any time.</span></div>
+    <div class="demo"><div class="notice"><b>This needs a real person</b><p>We don’t answer this one automatically. Please talk to Rosa or your clinic today.</p><button class="btn block">Text Rosa</button></div></div>
+  </div>
+
+  <h3>Bottom tabs</h3>
+  <div class="demo phone">
+    <div class="tabbar"><div class="on"><img src="assets/shapes/stage-01-discover.svg" alt="">Guide</div><div><img src="assets/icons/question.svg" alt="">Ask</div><div><img src="assets/icons/pass-card.svg" alt="">Community</div></div>
+    <p class="cap">Three tabs. The current one is in full colour; the others are grey. Ask and Community still need their own icons (see Icons).</p>
+  </div>
+
+  <h3>Pass-it-on card, digital</h3>
+  <div class="grid g2" style="align-items:center">
+    <div class="pio">
+      <img class="s" src="assets/shapes/var-raven-butterfly.svg" style="width:52%;left:-14%;top:-22%">
+      <img class="s" src="assets/shapes/stage-04-follow-up.svg" style="width:40%;right:6%;top:-8%">
+      <img class="s" src="assets/shapes/var-neura-star.svg" style="width:34%;right:-8%;bottom:-14%">
+      <div class="txt"><div class="t">Pass It On</div><p>Free for most women 40 and over. Rosa can help you book.</p></div>
+    </div>
+    <ul class="rules"><li><b>Same layout as the printed card,</b> so it looks like a card when it arrives in WhatsApp or Messages.</li><li><b>Sent from her own phone</b> through the share menu, with her name.</li><li><b>The link opens the website</b> at the Discover stage.</li></ul>
+  </div>
+</section>
+
+<section id="touchpoints">
+  <p class="eyebrow">11</p>
+  <h2 class="sec">Touchpoints</h2>
+  <p class="lead">The four touchpoints from the midterm, all built from this system.</p>
+  <div class="grid g2 tp">
+    <figure style="margin:0"><img src="assets/tp-pass-card.png" alt="Pass-it-on card mock-ups"><p class="cap">Pass-it-on card</p></figure>
+    <figure style="margin:0"><img src="assets/tp-poster.png" alt="Poster mock-ups"><p class="cap">Poster: “Stay one step ahead”</p></figure>
+    <figure style="margin:0"><img src="assets/tp-guide.png" alt="Folded guide mock-ups"><p class="cap">Guide: the thread line joins the steps</p></figure>
+    <figure style="margin:0"><img src="assets/tp-reminder.png" alt="Reminder magnet and text"><p class="cap">Appointment reminder: magnet and text from Rosa</p></figure>
+  </div>
+</section>
+
+<section id="log">
+  <p class="eyebrow">12</p>
+  <h2 class="sec">Change log and open questions</h2>
+  <div class="log">
+    <p><b>v0.1, Nov 11 2026.</b> First version from the Figma page “Week 9+”. Added for the web: Stone and Ventra text colours, contrast rules, type sizes for phones, voice labels, stepper, answer card, questions list, ask box, symptom notice, digital pass-it-on card.</p>
+    <p><b>v0.2, Nov 11 2026.</b> Calmer website after feedback: white page; navy (Nightfall) main buttons and soft Mist buttons instead of red; green (Leaf on Sage) for done; light Nova path that turns green; Georgia for headings and Helvetica for reading text; each step on the home page is named by a question (“Am I due for a mammogram?”). Old values kept in tokens-v0.1.css for prototypes v4 to v5.</p>
+    <p><b>v0.3, Nov 11 2026.</b> Lighter and warmer after comparing with Know Your Lemons: magenta (Neura) main button, peach (Dawn) soft buttons, pale lime (Solara) band at the top of the home page, peach path that turns green when steps are done. The done mark is a drawn green check with no word. v0.2 values kept in tokens-v0.2.css for prototype v6.</p>
+    <p><b>v0.4, Nov 12 2026.</b> Less magenta: it is only for the one main button on a screen. Links, the Rosa tag, selected quiz answers and the active tab use ink (Raven or Hickory); women’s names are plain grey text. v0.3 values kept in tokens-v0.3.css for prototype v7.</p>
+    <p><b>Open questions</b></p>
+    <ul class="rules">
+      <li>Brand fonts (Ivy Ora, Pangram Sans) or keep Helvetica and Georgia from our slides?</li>
+      <li>Icons still to draw: chat, people, share, home, close, back, sound.</li>
+      <li>Real photos from Kern County to replace the reference stock.</li>
+      <li>Spanish versions of every label.</li>
+    </ul>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+const S="assets/shapes/";
+const pat=(id,list,n)=>{document.getElementById(id).innerHTML=Array.from({length:n},(_,i)=>`<div><img src="${S+list[i%list.length]}" alt=""></div>`).join("")};
+pat("patR",["stage-01-discover.svg"],9);
+pat("patD",["var-raven-butterfly.svg","stage-02-schedule.svg","var-helix-star.svg","var-neura-star.svg","stage-03-screen.svg","var-solara-bloom.svg","var-nova-daisy.svg","var-chroma-clover.svg","var-helix-quatrefoil.svg","stage-04-follow-up.svg","stage-01-discover.svg","var-raven-butterfly.svg","var-neura-star.svg","var-helix-star.svg","stage-02-schedule.svg","var-solara-bloom.svg"],16);
+pat("patE",["stage-01-discover.svg","stage-02-schedule.svg","stage-03-screen.svg","stage-04-follow-up.svg"],16);
+
+const ST=[["01-discover","Discover"],["02-schedule","Schedule"],["03-screen","Screen"],["04-follow-up","Follow up"]];
+let here=1;
+function drawStepper(){
+  const el=document.getElementById("stepper");
+  el.querySelectorAll(".st").forEach(n=>n.remove());
+  ST.forEach(([f,n],i)=>{
+    const b=document.createElement("button");
+    b.className="st "+(i<here?"past":i===here?"now":"todo");
+    b.setAttribute("aria-label",`${n}${i===here?", you are here":i<here?", done":""}`);
+    b.innerHTML=`<span class="mk"><img src="${S}stage-${f}.svg" alt="">${i<here?'<span class="done">✓</span>':''}</span><span class="n">${n}</span>`;
+    b.onclick=()=>{here=i;drawStepper()};
+    el.appendChild(b);
+  });
+  document.getElementById("thDone").setAttribute("x2",String(here/3*100));
+}
+drawStepper();
+</script>
+</body>
+</html>

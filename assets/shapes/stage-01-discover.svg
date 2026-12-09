@@ -1,0 +1,15 @@
+<svg width="200" height="200" viewBox="41.421 41.421 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="33 Info - wk 5 slides">
+<g id="Stage/01 Discover">
+<circle id="Outer Circle" cx="141.421" cy="141.421" r="100" transform="rotate(45 141.421 141.421)" fill="#BA0D8D"/>
+<g id="Petals">
+<circle id="Petal 01" cx="141.421" cy="97.4208" r="48" transform="rotate(45 141.421 97.4208)" fill="#F4F1EC"/>
+<circle id="Petal 02" cx="185.421" cy="141.421" r="48" transform="rotate(45 185.421 141.421)" fill="#F4F1EC"/>
+<circle id="Petal 03" cx="141.421" cy="185.422" r="48" transform="rotate(45 141.421 185.422)" fill="#F4F1EC"/>
+<circle id="Petal 04" cx="97.4214" cy="141.421" r="48" transform="rotate(45 97.4214 141.421)" fill="#F4F1EC"/>
+</g>
+<path id="Inner Shape" d="M182.434 100.409C170.375 110.62 163.421 125.62 163.421 141.421C163.421 157.222 170.375 172.222 182.434 182.434C172.222 170.375 157.222 163.421 141.421 163.421C125.62 163.421 110.62 170.375 100.409 182.434C112.467 172.222 119.422 157.222 119.422 141.421C119.422 125.62 112.467 110.62 100.409 100.409C110.62 112.467 125.62 119.422 141.421 119.422C157.222 119.422 172.222 112.467 182.434 100.409Z" fill="#FCE9DA"/>
+<circle id="Center Dot" cx="141.421" cy="141.421" r="9" transform="rotate(45 141.421 141.421)" fill="#BA0D8D"/>
+</g>
+</g>
+</svg>

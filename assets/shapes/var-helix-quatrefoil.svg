@@ -1,0 +1,15 @@
+<svg width="154" height="154" viewBox="0 0 154 154" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="33 Info - wk 5 slides">
+<g id="Variation/06 Helix Quatrefoil">
+<circle id="Outer Circle" cx="77" cy="77" r="77" fill="#FB4238"/>
+<g id="Petals">
+<circle id="Petal 01" cx="56.3096" cy="56.3106" r="35.42" fill="#F4F1EC"/>
+<circle id="Petal 02" cx="97.6895" cy="56.3106" r="35.42" fill="#F4F1EC"/>
+<circle id="Petal 03" cx="97.6895" cy="97.6905" r="35.42" fill="#F4F1EC"/>
+<circle id="Petal 04" cx="56.3096" cy="97.6905" r="35.42" fill="#F4F1EC"/>
+</g>
+<path id="Inner Shape" d="M77 38.5C76.1499 48.9481 79.9322 59.2423 87.345 66.655C94.7577 74.0678 105.052 77.8501 115.5 77C105.052 76.1499 94.7577 79.9322 87.345 87.345C79.9322 94.7577 76.1499 105.052 77 115.5C77.8501 105.052 74.0678 94.7577 66.655 87.345C59.2423 79.9322 48.9481 76.1499 38.5 77C48.9481 77.8501 59.2423 74.0678 66.655 66.655C74.0678 59.2423 77.8501 48.9481 77 38.5Z" fill="#FCE9DA"/>
+<circle id="Center Dot" cx="77.0003" cy="77.0003" r="6.93" fill="#DC1E34"/>
+</g>
+</g>
+</svg>
