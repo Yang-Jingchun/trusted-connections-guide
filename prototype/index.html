@@ -1240,9 +1240,9 @@ function wireQuiz(){
     box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>pick(b));
     q.parentElement.querySelectorAll("[data-qback]").forEach(b=>b.onclick=()=>{k=Math.min(k,steps().length)-1;show(-1)});
     if(RM()||!dir)return;
-    // the next question simply takes the place of the last one, with a quick fade so the change is seen
+    // the next question slides in from the right (Back: from the left), fast and settling softly
     const pane=box.querySelector(".qpane");
-    if(pane)pane.animate([{opacity:0},{opacity:1}],{duration:160,easing:"ease-out"});
+    if(pane)pane.animate([{opacity:0,transform:`translateX(${dir*48}px)`},{opacity:1,transform:"none"}],{duration:280,easing:G});
     const r=$("qres").firstElementChild;if(r&&k>=S.length)[...$("qres").children].forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:340,delay:i*60,easing:G,fill:"backwards"}));};
   // her choice lights up first, then the next question comes in
   const pick=b=>{const id=b.dataset.q,v=+b.dataset.v;if(id==="age")a=v;else if(id==="fam")f=v;else l=v;
