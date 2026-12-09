@@ -44,12 +44,12 @@ body.wall .wallview{display:block}
   font-size:32px;font-weight:700;height:68px;padding:0 32px;display:flex;align-items:center;gap:12px;transition:opacity 240ms var(--ease),transform 240ms var(--ease)}
 .pill.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .pill svg{width:32px;height:32px}
-#newer{top:236px}
+#newer{top:312px}
 /* above the pile: the total and what it counts, so the number sits with its flowers; flowers scroll under it */
-.ghead{position:absolute;left:0;right:0;top:0;height:236px;padding:28px 32px 0;background:rgba(255,255,255,.72);
+.ghead{position:absolute;left:0;right:0;top:0;height:296px;padding:28px 32px 0;background:rgba(255,255,255,.72);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:none}
 .gtxt{font-size:34px;line-height:1.3;color:var(--raven);margin-top:4px}
-.gtxt b{font-weight:700;color:var(--nightfall)}
+.gtxt b{display:block;font-weight:500}
 /* the total rolls like a counter: each digit is a column of 0-9 twice, slid up to the right one */
 .total{display:flex;font-family:var(--serif);font-size:144px;color:var(--nightfall);height:1.1em;overflow:hidden;font-variant-numeric:tabular-nums}
 .dg{display:block;height:1.1em;overflow:hidden}
@@ -131,7 +131,7 @@ body.wall .wallview{display:block}
 const NIGHT="#1D2567",NOVA="#9FAFF8",DAWN="#FCE9DA",SOLARA="#F0FDB5",PEARL="#FFFFFF",STONE="#6A6A6A",ARROYO="#ECE8CD";
 const GREY=STONE,RULE="rgba(29,37,103,.12)";
 const SERIF='Georgia, "Times New Roman", serif',SANS='"Helvetica Neue", Helvetica, Arial, sans-serif';
-const W=1280,H=1080,FS=96,GAP=100,ROW=84,HEAD=280,LEFT=240;
+const W=1280,H=1080,FS=96,GAP=100,ROW=84,HEAD=340,LEFT=240;
 const PER=Math.floor((W-LEFT-24)/GAP);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 

@@ -127,6 +127,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0}
 .ins-a h3{font-family:var(--serif);font-weight:400;font-size:52px;line-height:1.1;margin:0}
 #ins .ins-a p{font-size:var(--f-body);line-height:1.35;margin:16px 0 0}
 /* Rosa: her photo and one line directly above her button, as one block */
+.btn.two span{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.btn.two small{font-size:28px;font-weight:400;opacity:.9;margin-top:2px}
+.btn.two{min-height:148px}
 .rosa-cta{display:flex;flex-direction:column;gap:16px}
 #v-result .rosa-cta p{display:flex;gap:20px;align-items:center;margin:0;font-size:var(--f-sup);line-height:1.35}
 .rosa-cta p img{width:80px;height:80px;border-radius:50%;object-fit:cover;flex:none}
@@ -338,6 +341,13 @@ img.av{object-fit:cover;box-shadow:0 0 0 6px var(--pearl)}
 .pnl{background:var(--sand);border-radius:24px;padding:28px 32px}
 .acc.quiet .pnl{background:var(--pearl)}
 .pnl p{font-size:var(--f-sup);line-height:1.4;margin:0}
+/* questions page: the guide code leads, common questions below it */
+.guide-qr{display:flex;gap:40px;align-items:center;background:var(--solara);border-radius:40px;padding:40px 44px;margin-top:40px}
+.guide-qr .qrv{width:280px;height:280px;flex:none;padding:18px}
+.guide-qr b{display:block;font-size:44px;line-height:1.2}
+.guide-qr p{font-size:var(--f-sup);line-height:1.4;margin:12px 0 0;color:#4A4A40}
+.guide-h{font-size:var(--f-head);margin-top:72px}
+#v-guide .res-foot{margin-top:auto;padding-top:40px}
 .qrp{display:flex;gap:32px;align-items:center}
 .qrp .qrv{width:224px;height:224px;flex:none;padding:16px;background:var(--pearl);border-radius:20px}
 .qrp b{display:block;font-size:38px;line-height:1.2}
@@ -561,6 +571,15 @@ img.av{object-fit:cover;box-shadow:0 0 0 6px var(--pearl)}
     <div class="res-foot"><button class="btn2" data-done><span data-t="cta_done"></span></button></div>
   </section>
 
+  <!-- questions: scan to take the full guide; the common questions answered right here underneath -->
+  <section class="view" id="v-guide" aria-label="Questions about mammograms">
+    <h1 class="book-h" data-t="h_guide"></h1>
+    <div class="guide-qr"><div class="qrv" id="qrGuide"></div><div><b data-t="bo_phone_scan"></b><p data-t="guide_p"></p></div></div>
+    <h2 class="guide-h" data-t="guide_qh"></h2>
+    <div class="qslist" id="guideQs"></div>
+    <div class="res-foot"><button class="btn2" data-done><span data-t="cta_done"></span></button></div>
+  </section>
+
   <!-- how it works -->
   <section class="view" id="v-how" aria-label="How it works">
     <h1 style="font-size:var(--f-title);line-height:1.05;margin-top:16px" data-t="h_how"></h1>
@@ -641,7 +660,8 @@ const T={
  en:{h_home:"Do you need a mammogram?",home_lead:"Women 40 and older should get\u00a0one\u00a0every\u00a02\u00a0years.",
   cta_check:"See if I need one",cta_how:"How it works",nothing_saved:"Nothing you tap here is saved.",back:"Back",
   two_q:"3 questions",ins_k:"One more question",ins_q:"Do you have health insurance?",ins_opts:["Yes, a health plan","Medi-Cal","No","Not sure"],ins_skip:"Skip this question",ins_change:"Change",ins_why:"We ask so we can tell you who pays for it.",ins_why2:"Your answer is not saved.",
-  ins_sum:"Insurance:",cta_howbook_m:"How to book a mammogram",ins_rosa:"Rosa is a health worker here. She can answer your questions and book it with you.",cta_talk_rosa:"Talk to Rosa",org_s:"Scan to call from your phone.",ins_sum_skip:"You skipped the insurance question.",cta_signup:"Have Rosa sign me up",ewc_s:"Free call, any day, any time. Scan to call from your phone.",
+  ins_sum:"Insurance:",cta_howbook_m:"How to book a mammogram",ins_rosa:"Rosa is a health worker here. She can answer your questions and book it with you.",cta_talk_rosa:"Talk to Rosa",cta_ask:"Need help?",cta_guide:"Questions about mammograms",
+  h_guide:"Questions about mammograms",guide_p:"Open the screening guide on your phone. It answers your questions, in your language.",guide_qh:"Common questions",org_s:"Scan to call from your phone.",ins_sum_skip:"You skipped the insurance question.",cta_signup:"Have Rosa sign me up",ewc_s:"Free call, any day, any time. Scan to call from your phone.",
   ins_a:[["Use your health plan","It covers a mammogram every 2 years, at no cost to you."],
          ["Use your Medi-Cal","It covers a mammogram every 2 years, at no cost to you."],
          ["You can get one for free","Links for Life, a group in Bakersfield, gives free mammograms to women with no insurance."],
@@ -692,7 +712,8 @@ const T={
  es:{h_home:"¿Necesita una mamografía?",home_lead:"Las mujeres de 40 años o más deben hacerse una\u00a0cada\u00a02\u00a0años.",
   cta_check:"Ver si la necesito",cta_how:"Cómo funciona",nothing_saved:"No se guarda nada de lo que toque aquí.",back:"Atrás",
   two_q:"3 preguntas",ins_k:"Una pregunta más",ins_q:"¿Tiene seguro médico?",ins_opts:["Sí, un plan de salud","Medi-Cal","No","No sé"],ins_skip:"Saltar esta pregunta",ins_change:"Cambiar",ins_why:"Le preguntamos para decirle quién la paga.",ins_why2:"Su respuesta no se guarda.",
-  ins_sum:"Seguro:",cta_howbook_m:"Cómo hacer la cita",ins_rosa:"Rosa es trabajadora de salud aquí. Puede responder sus preguntas y hacer la cita con usted.",cta_talk_rosa:"Hablar con Rosa",org_s:"Escanee para llamar desde su teléfono.",ins_sum_skip:"Usted saltó la pregunta del seguro.",cta_signup:"Que Rosa me inscriba",ewc_s:"Llamada gratis, cualquier día y hora. Escanee para llamar desde su teléfono.",
+  ins_sum:"Seguro:",cta_howbook_m:"Cómo hacer la cita",ins_rosa:"Rosa es trabajadora de salud aquí. Puede responder sus preguntas y hacer la cita con usted.",cta_talk_rosa:"Hablar con Rosa",cta_ask:"¿Necesita ayuda?",cta_guide:"Preguntas sobre la mamografía",
+  h_guide:"Preguntas sobre la mamografía",guide_p:"Abra la guía en su teléfono. Responde sus preguntas, en su idioma.",guide_qh:"Preguntas comunes",org_s:"Escanee para llamar desde su teléfono.",ins_sum_skip:"Usted saltó la pregunta del seguro.",cta_signup:"Que Rosa me inscriba",ewc_s:"Llamada gratis, cualquier día y hora. Escanee para llamar desde su teléfono.",
   ins_a:[["Use su plan de salud","Cubre una mamografía cada 2 años, sin costo para usted."],
          ["Use su Medi-Cal","Cubre una mamografía cada 2 años, sin costo para usted."],
          ["Puede hacérsela gratis","Links for Life, un grupo de Bakersfield, da mamografías gratis a mujeres sin seguro."],
@@ -830,7 +851,8 @@ function render(){
     // no insurance: Rosa signs her up first; not sure: Rosa checks first; otherwise book first
     // the card above already says what to do; the buttons follow it, so no extra line here
     $("todayP").style.display=due?"none":"block";
-    $("resFootDue").innerHTML=!book?"":`<div class="rosa-cta"><p><img src="../assets/photos/rosa.jpg" alt="">${g("ins_rosa")}</p>${B("btn","data-rosa","cta_talk_rosa",IC_CHAT)}</div>`+B("btn2",'data-go="book"',"cta_howbook_m",IC_HELP);
+    $("resFootDue").innerHTML=!book?"":B("btn","data-rosa","cta_ask",IC_CHAT)+B("btn2",'data-go="guide"',"cta_guide",IC_HELP);
+    $("faq").style.display=book?"none":$("faq").style.display;
     // the card above already says what to do, so the buttons sit right under it
     $("resFootDue").style.marginTop=due?"0":"";
     $("resFoot").innerHTML=book?"":`<button class="btn" data-rosa><span>${t.cta_rosa_q??T.en.cta_rosa_q}</span></button><button class="btn2" data-done><span>${t.cta_done??T.en.cta_done}</span></button>`;
@@ -844,6 +866,9 @@ function go(v,isBack){
   screen.dataset.view=v;
   // the day page's code opens the phone guide at step 3, in her language
   if(v==="day"&&!isBack)daySet(0,true);
+  if(v==="guide"){const t2=T[lang],set=t2.faq||T.en.faq;
+    $("guideQs").innerHTML=set.map(([q,a,s])=>`<div class="qi"><button class="qq" aria-expanded="false"><span>${q}</span><svg class="chev" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="qa"><div><p>${a}</p><small>${t2.faq_src??T.en.faq_src} ${s}</small></div></div></div>`).join("");
+    qrInto("qrGuide",handoff("discover"))}
   document.querySelectorAll("#v-book .acc-h").forEach(x=>{x.setAttribute("aria-expanded","false");x.parentElement.classList.remove("open")});
   // forward: the new page comes from the right; back: from the left. The old page leaves the opposite way
   const dir=isBack||v==="home"?-1:1;screen.style.setProperty("--exit",`${-40*dir}px`);
@@ -931,7 +956,7 @@ document.addEventListener("click",e=>{
     $("qsList").innerHTML=set.map(([q,a,s])=>`<div class="qi"><button class="qq" aria-expanded="false"><span>${q}</span><svg class="chev" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="qa"><div><p>${a}</p><small>${t2.faq_src??T.en.faq_src} ${s}</small></div></div></div>`).join("");
     openSheetEl("qsSheet")}
   else if(b.classList.contains("qq")){const open=b.getAttribute("aria-expanded")!=="true";
-    $("qsList").querySelectorAll(".qq").forEach(x=>{x.setAttribute("aria-expanded","false");x.parentElement.classList.remove("open")});
+    b.closest(".qslist").querySelectorAll(".qq").forEach(x=>{x.setAttribute("aria-expanded","false");x.parentElement.classList.remove("open")});
     if(open){b.setAttribute("aria-expanded","true");b.parentElement.classList.add("open")}}
   else if(b.dataset.faq){const t2=T[lang].faq||T.en.faq,[q,a,s]=t2[+b.dataset.faq];$("faqQ").textContent=q;$("faqA").textContent=a;$("faqS").textContent=`${T[lang].faq_src??T.en.faq_src} ${s}`;openSheetEl("faqSheet")}
   else if(b.hasAttribute("data-cb")){openCb()}
