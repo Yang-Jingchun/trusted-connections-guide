@@ -921,15 +921,9 @@ button:focus:not(:focus-visible),summary:focus:not(:focus-visible){outline:none}
 /* Back: a small light-purple pill (Nova), apart from the bright purple of a chosen answer */
 .qback{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:12px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--nova);color:#fff;font-size:15px;font-weight:700;transition:transform 120ms ease-out}
 .qback:active{transform:scale(.96)}
-/* still worried after the answer: 3 common worries, each scrolls down to its answer on this page and opens it */
+/* the first event row under a section heading has no divider above it, as on Home */
 .sec-t+.evr{border-top:0}
-.worry{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
-.worry p{font-size:15px;margin:0 0 10px;color:var(--raven)}
-.worry div{display:flex;flex-wrap:wrap;gap:8px}
-.worry button{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 16px;border:0;border-radius:999px;background:var(--sand);color:var(--raven);font-size:15px;font-weight:600}
-.worry button svg{transform:rotate(90deg)}
-.faq details.flash{animation:flash 1.4s ease-out}
-@keyframes flash{0%,30%{background:var(--dawn)}100%{background:transparent}}
+
 /* on her answer, Back sits top left above the card, as on the other steps */
 .qstep>.qback{margin:0 0 4px}
 /* her answer in peach, set apart from the white answer buttons */
@@ -1091,8 +1085,6 @@ const INS_A=[["Use your health plan","It covers a mammogram every 2 years, at no
   ["Use your Medi-Cal","It covers a mammogram every 2 years, at no cost to you."],
   ["You can get one for free","Links for Life, a group in Bakersfield, gives free mammograms to women with no insurance."],
   ["Check your insurance card","It has your plan’s name on it. If you don’t have one, Links for Life gives free mammograms."]];
-// worries most women raise, shown under her answer; each one is a question in "Worried about something?" below
-const WORRY=["Does it hurt?","Do I need papers?","Why go if I feel fine?"];
 const INS_SAY=["I have a health plan.","I have Medi-Cal.","I don’t have insurance.","I’m not sure about my insurance."];
 function verdict(a,l,f){
   // [answer to "Am I due?", why, next action]
@@ -1111,7 +1103,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON
 let done=store.get("tc6-done",[]);
 const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 // one line icon set, 2px stroke, takes the colour of its text
-const IC={left:'<path d="M19 12H5M11 6l-6 6 6 6"/>',chev:'<path d="M9 6l6 6-6 6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',msg:'<path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.3A8 8 0 1 1 20 12z"/>',phone:'<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 4 5a2 2 0 0 1 2-2z"/>',
+const IC={down:'<path d="M12 5v14M6 13l6 6 6-6"/>',left:'<path d="M19 12H5M11 6l-6 6 6 6"/>',chev:'<path d="M9 6l6 6-6 6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',msg:'<path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.3A8 8 0 1 1 20 12z"/>',phone:'<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 4 5a2 2 0 0 1 2-2z"/>',
  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M16 3v4M8 3v4M3.5 10h17"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',ext:'<path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
  pen:'<path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',back:'<path d="M15 5l-7 7 7 7"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
  send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',user:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>'};
@@ -1302,14 +1294,14 @@ function wireQuiz(){
   // what her answer means for the cost, then the 2 actions, as on the clinic screen
   const insAHTML=()=>n===null?"":`<div class="ins"><h4>${INS_A[n][0]}</h4><p>${INS_A[n][1]}</p>
       ${n===2?`<a class="org" href="tel:+16613225601"><i>${ic("phone",20)}</i><span><b>Links for Life</b><em>661-322-5601</em><small>Tap to call</small></span></a>`:""}
-      <div class="ins-acts"><button class="btn" data-qbook>${ic("cal")}Book my mammogram</button><button class="btn2" data-qrosa>${ic("msg")}Talk to a health worker</button></div>
-      <div class="worry"><p>Still worried? Other women asked:</p><div>${WORRY.map(w=>`<button data-worry="${esc(w)}">${w}${ic("chev",16)}</button>`).join("")}</div></div></div>`;
+      <div class="ins-acts"><button class="btn" data-qbook>${ic("cal")}Book my mammogram</button><button class="btn2" data-qrosa>${ic("msg")}Talk to a health worker</button>
+        <button class="btn2" data-more>${ic("down")}See common questions</button></div></div>`;
   const wireIns=()=>{const box=$("ins");if(!box)return;
     box.querySelectorAll("[data-ins]").forEach(b=>b.onclick=()=>setIns(+b.dataset.ins));
     box.querySelectorAll("[data-qbook]").forEach(b=>b.onclick=()=>openStage(1));
     box.querySelectorAll("[data-qrosa]").forEach(b=>b.onclick=()=>openRosa(DRAFT.quiz(a,l,f,n)));
-    box.querySelectorAll("[data-worry]").forEach(b=>b.onclick=()=>{const d=[...document.querySelectorAll("#sbody .faq details")].find(x=>x.querySelector("summary").textContent.trim()===b.dataset.worry);
-      if(!d)return;d.open=true;glide(d);d.classList.remove("flash");void d.offsetWidth;d.classList.add("flash");});};
+    // still unsure: one tap takes her down to the worries other women had, further down this page
+    box.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>glide([...document.querySelectorAll("#sbody .sec-t")].find(x=>x.textContent==="Worried about something?"),true));};
   // the answer card grows to its new height instead of jumping, and the new content fades in
   const setIns=v=>{const box=$("insA"),h0=box.offsetHeight;n=v;
     $("ins").querySelectorAll("[data-ins]").forEach(b=>b.classList.toggle("on",+b.dataset.ins===n));
@@ -1319,9 +1311,9 @@ function wireQuiz(){
     box.animate([{height:h0+"px"},{height:h1+"px"}],{duration:380,easing:G}).onfinish=()=>{box.style.overflow=""};
     box.firstElementChild&&[...box.firstElementChild.children].forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:300,delay:60+i*40,easing:G,fill:"backwards"}));};
   // after the insurance answer the page moves to the cost card by itself, unless it is already in full view
-  const glide=el=>{const b=$("sbody");if(!el||!b)return;
+  const glide=(el,top)=>{const b=$("sbody");if(!el||!b)return;
     setTimeout(()=>{const bt=b.getBoundingClientRect().top,r0=el.getBoundingClientRect().top-bt,r1=el.getBoundingClientRect().bottom-bt;
-      if(r0>=8&&r1<=b.clientHeight-8)return;
+      if(!top&&r0>=8&&r1<=b.clientHeight-8)return;
       const to=Math.min(b.scrollHeight-b.clientHeight,r0+b.scrollTop-16),from=b.scrollTop,d=to-from;
       if(Math.abs(d)<4)return;if(RM()){b.scrollTop=to;return}
       const t0=performance.now(),D=Math.min(620,300+Math.abs(d)*.6),step=t=>{const p=Math.min(1,(t-t0)/D);b.scrollTop=from+d*(1-Math.pow(1-p,3));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);},180);};
