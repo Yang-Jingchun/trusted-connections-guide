@@ -1295,7 +1295,7 @@ function wireQuiz(){
   const insAHTML=()=>n===null?"":`<div class="ins"><h4>${INS_A[n][0]}</h4><p>${INS_A[n][1]}</p>
       ${n===2?`<a class="org" href="tel:+16613225601"><i>${ic("phone",20)}</i><span><b>Links for Life</b><em>661-322-5601</em><small>Tap to call</small></span></a>`:""}
       <div class="ins-acts"><button class="btn" data-qbook>${ic("cal")}Book my mammogram</button><button class="btn2" data-qrosa>${ic("msg")}Talk to a health worker</button>
-        <button class="btn2" data-more>${ic("down")}See common questions</button></div></div>`;
+        <button class="btn2" data-more>${ic("down")}Learn more about mammograms</button></div></div>`;
   const wireIns=()=>{const box=$("ins");if(!box)return;
     box.querySelectorAll("[data-ins]").forEach(b=>b.onclick=()=>setIns(+b.dataset.ins));
     box.querySelectorAll("[data-qbook]").forEach(b=>b.onclick=()=>openStage(1));
