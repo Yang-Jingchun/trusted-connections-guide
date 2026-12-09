@@ -909,8 +909,17 @@ button:focus:not(:focus-visible),summary:focus:not(:focus-visible){outline:none}
 .org small{font-size:14px;color:var(--text-2)}
 .ins-acts{display:grid;gap:10px;margin-top:16px}
 .ins-acts .btn,.ins-acts .btn2{width:100%}
-/* a chosen answer: the light purple of the path line, no edge, so it stands out on the yellow without being heavy */
-.quiz .opt.on{background:var(--nova);border-color:var(--nova);color:var(--raven)}
+/* a chosen answer: the light purple of the path line with white text, no edge (Jason's call; white on Nova is about 2.1:1) */
+.quiz .opt.on{background:var(--nova);border-color:var(--nova);color:#fff}
+/* one question at a time: Back on the left, "Question 2 of 3" on the right, a 3-part bar under them */
+.qstep{padding-top:4px}
+.qtop{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.qback{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:10px 12px 10px 0;font-size:16px;font-weight:700;color:var(--raven)}
+.qof{font-size:15px;color:var(--raven)}
+.qbar{display:flex;gap:6px;margin:4px 0 4px}
+.qbar b{flex:1;height:6px;border-radius:3px;background:var(--pearl)}
+.qbar b.on{background:var(--nova)}
+.qwhy{font-size:15px;line-height:1.45;color:var(--raven);margin:-4px 0 12px}
 /* on a real phone: the page fills the whole screen. The strip under the phone's clock follows the page
    (clear over the coloured top, white once the page scrolls), and the white tab bar runs to the bottom edge */
 @media (max-width:500px){
@@ -1210,35 +1219,51 @@ function eventHTML(e){return `<div class="event"><b class="et">${e.t}</b><div cl
 let ready=store.get("tc10-ready",[]);let quizDraft=null;
 
 /* version A: one page */
-function quizHTML(){return `<div class="quiz" id="quiz">
-  <div class="ql" id="qlAge">How old are you?</div><div class="opts">${AGES.map((a,i)=>`<button class="opt" data-age="${i}">${a}</button>`).join("")}</div>
-  <div class="ql" id="qlFam">Has your mother, sister or daughter had breast cancer?</div><div class="opts three">${FAM.map((a,i)=>`<button class="opt" data-fam="${i}">${a}</button>`).join("")}</div>
-  <div class="ql" id="qlLast">When was your last mammogram?</div><div class="opts" id="qoLast">${LAST.map((a,i)=>`<button class="opt" data-last="${i}">${a}</button>`).join("")}</div></div><div id="qres"></div>`}
+function quizHTML(){return `<div class="quiz" id="quiz"><div class="qstep" id="qstep"></div></div><div id="qres"></div>`}
+/* one question at a time, as on the clinic screen: she taps an answer, it lights up, and the next question slides in.
+   75 or older needs only her age; under 40 skips the last-mammogram question. */
 function wireQuiz(){
-  // n: insurance answer, null = not asked yet, -1 = skipped
-  let a=null,l=null,f=null,n=null;const q=$("quiz");if(!q)return;
-  const upd=()=>{q.querySelectorAll("[data-age]").forEach(b=>b.classList.toggle("on",+b.dataset.age===a));q.querySelectorAll("[data-last]").forEach(b=>b.classList.toggle("on",+b.dataset.last===l));
-    q.querySelectorAll("[data-fam]").forEach(b=>b.classList.toggle("on",+b.dataset.fam===f));
-    // under 40 or 75+ the last-mammogram question doesn't change the answer, so it is hidden
-    $("qlLast").hidden=$("qoLast").hidden=a===0||a===3;
-    if(!(a!==null&&(a===3||(f!==null&&(l!==null||a===0))))){$("qres").innerHTML="";quizDraft=null;return}
-    const[t,p,next]=verdict(a,l,f);
+  // n: insurance answer, null = not asked yet; k: which question is showing (past the last one = her answer)
+  let a=null,l=null,f=null,n=null,k=0;const q=$("quiz");if(!q)return;
+  const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,G="cubic-bezier(.32,.72,0,1)";
+  const steps=()=>a===3?["age"]:a===0?["age","fam"]:["age","fam","last"];
+  const Q={age:["How old are you?",AGES,""],fam:["Has your mother, sister or daughter had breast cancer?",FAM," three"],last:["When was your last mammogram?",LAST,""]};
+  const val=id=>({age:a,fam:f,last:l})[id];
+  const back=`<button class="qback" data-qback>${ic("back",18)}Back</button>`;
+  const show=dir=>{const S=steps(),box=$("qstep"),h0=box.offsetHeight;
+    if(k<S.length){const id=S[k],[lab,opts,cls]=Q[id];
+      box.innerHTML=`<div class="qtop">${k>0?back:"<span></span>"}<span class="qof">Question ${k+1} of ${S.length}</span></div>
+        <div class="qbar">${S.map((_,j)=>`<b class="${j<=k?"on":""}"></b>`).join("")}</div>
+        <div class="qpane"><div class="ql">${lab}</div><div class="opts${cls}">${opts.map((x,i)=>`<button class="opt${val(id)===i?" on":""}" data-q="${id}" data-v="${i}">${x}</button>`).join("")}</div></div>`;
+      $("qres").innerHTML="";quizDraft=null;}
+    else{box.innerHTML=`<div class="qtop">${back}<span></span></div>`;result();}
+    box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>pick(b));
+    box.querySelectorAll("[data-qback]").forEach(b=>b.onclick=()=>{k=Math.min(k,steps().length)-1;show(-1)});
+    if(RM()||!dir)return;
+    const h1=box.offsetHeight;box.style.overflow="hidden";
+    box.animate([{height:h0+"px"},{height:h1+"px"}],{duration:340,easing:G}).onfinish=()=>{box.style.overflow=""};
+    const pane=box.querySelector(".qpane");
+    if(pane)pane.animate([{opacity:0,transform:`translateX(${dir*28}px)`},{opacity:1,transform:"none"}],{duration:320,easing:G});
+    const r=$("qres").firstElementChild;if(r&&k>=S.length)[...$("qres").children].forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:340,delay:i*60,easing:G,fill:"backwards"}));};
+  // her choice lights up first, then the next question comes in
+  const pick=b=>{const id=b.dataset.q,v=+b.dataset.v;if(id==="age")a=v;else if(id==="fam")f=v;else l=v;
+    b.parentElement.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b));
+    setTimeout(()=>{k++;show(1)},RM()?0:260);};
+  const result=()=>{const[t,p,next]=verdict(a,l,f);
     if(!isDone("discover"))setDone("discover",true);
-    // the answer to "Am I due?", then one main action and one second choice
     $("qres").innerHTML=`<div class="result"><span class="lbl">Do I need one?</span><b>${t}</b><p>${p}</p>${
       next==="book"?""
       :next==="remind"?`<button class="btn2 wide" data-cal>${ic("cal")}Remind me later</button>`
       // under 40: nothing to book yet, so she can pass the card to a woman who is 40 or older
       :next==="pass"?`<p class="passq">Know a woman 40 or older? Send her this card so she can check too.</p><button class="btn2 wide" data-qpass>${ic("send")}Send the Pass-It-On card</button>`:""}</div>${next==="book"?`<div id="ins">${insHTML()}</div>`:""}`;
-    // the footer "Talk with Rosa" now sends her answers along, insurance included
+    // the footer "Talk with Rosa" sends her answers along, insurance included
     quizDraft=next==="book"?DRAFT.quiz(a,l,f,n):null;
     if(next==="book")wireIns();
-    $("qres").querySelectorAll("[data-qbook]").forEach(b=>b.onclick=()=>openStage(1));
-    $("qres").querySelectorAll("[data-qrosa]").forEach(b=>b.onclick=()=>openRosa(next==="book"?DRAFT.quiz(a,l,f,n):DRAFT.talk));
     $("qres").querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>toast("Added to your calendar"));
     $("qres").querySelectorAll("[data-qpass]").forEach(b=>b.onclick=openPass);};
-  // insurance is asked like the other questions, right under "Yes, it's time"; to change it she taps another answer
-  const insHTML=()=>`<div class="quiz qins"><div class="ql" id="qlIns">Do you have health insurance?</div>
+  // insurance is asked right under "Yes, it's time", with the reason under it; to change it she taps another answer
+  const insHTML=()=>`<div class="quiz qins"><div class="ql">Do you have health insurance?</div>
+      <p class="qwhy">We ask so we can tell you who pays for it. Your answer is not saved.</p>
       <div class="opts">${INS.map((x,i)=>`<button class="opt${n===i?" on":""}" data-ins="${i}">${x}</button>`).join("")}</div></div>
       <div id="insA">${insAHTML()}</div>`;
   // what her answer means for the cost, then the 2 actions, as on the clinic screen
@@ -1254,26 +1279,17 @@ function wireQuiz(){
     $("ins").querySelectorAll("[data-ins]").forEach(b=>b.classList.toggle("on",+b.dataset.ins===n));
     box.innerHTML=insAHTML();wireIns();quizDraft=DRAFT.quiz(a,l,f,n);glide(box.firstElementChild);
     if(RM())return;
-    const h1=box.offsetHeight,G="cubic-bezier(.32,.72,0,1)";box.style.overflow="hidden";
+    const h1=box.offsetHeight;box.style.overflow="hidden";
     box.animate([{height:h0+"px"},{height:h1+"px"}],{duration:380,easing:G}).onfinish=()=>{box.style.overflow=""};
     box.firstElementChild&&[...box.firstElementChild.children].forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:300,delay:60+i*40,easing:G,fill:"backwards"}));};
-  // after each answer the page moves on by itself to the next thing she hasn't answered, or to her answer
-  const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // if what comes next is already in full view, the page stays still
-  const glide=(el,end=el)=>{const b=$("sbody");if(!el||!b)return;
-    setTimeout(()=>{const bt=b.getBoundingClientRect().top,r0=el.getBoundingClientRect().top-bt,r1=end.getBoundingClientRect().bottom-bt;
+  // after the insurance answer the page moves to the cost card by itself, unless it is already in full view
+  const glide=el=>{const b=$("sbody");if(!el||!b)return;
+    setTimeout(()=>{const bt=b.getBoundingClientRect().top,r0=el.getBoundingClientRect().top-bt,r1=el.getBoundingClientRect().bottom-bt;
       if(r0>=8&&r1<=b.clientHeight-8)return;
       const to=Math.min(b.scrollHeight-b.clientHeight,r0+b.scrollTop-16),from=b.scrollTop,d=to-from;
       if(Math.abs(d)<4)return;if(RM()){b.scrollTop=to;return}
       const t0=performance.now(),D=Math.min(620,300+Math.abs(d)*.6),step=t=>{const p=Math.min(1,(t-t0)/D);b.scrollTop=from+d*(1-Math.pow(1-p,3));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);},180);};
-  const nextUp=after=>{const order=[["age",()=>a!==null,"qlAge"],["fam",()=>f!==null,"qlFam"],["last",()=>l!==null||a===0||a===3,"qlLast"]];
-    const i=order.findIndex(o=>o[0]===after);
-    if(!(after==="age"&&a===3))for(const o of order.slice(i+1))if(!o[1]())return [$(o[2]),$(o[2]).nextElementSibling];
-    // her answer, with the insurance question under it when she should book
-    const r=document.querySelector("#qres .result"),iq=document.querySelector("#ins .opts");return [r,iq||r];};
-  q.querySelectorAll("[data-age]").forEach(b=>b.onclick=()=>{a=+b.dataset.age;upd();glide(...nextUp("age"))});
-  q.querySelectorAll("[data-last]").forEach(b=>b.onclick=()=>{l=+b.dataset.last;upd();glide(...nextUp("last"))});
-  q.querySelectorAll("[data-fam]").forEach(b=>b.onclick=()=>{f=+b.dataset.fam;upd();glide(...nextUp("fam"))});
+  show(0);
 }
 function renderPageStage(){
   const s=STAGES[cur],nx=STAGES[cur+1];
