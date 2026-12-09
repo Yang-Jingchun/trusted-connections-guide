@@ -181,15 +181,17 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0}
 @media (prefers-reduced-motion:reduce){.sheet,.sheet.on{transition:opacity 200ms ease}.sheet{opacity:0;transform:none}.sheet.on{opacity:1}}
 .who{display:flex;gap:32px;align-items:center}
 .av{width:150px;height:150px;border-radius:50%;background:var(--solara);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:72px;flex:none}
-.who h2{font-size:var(--f-head)}
-.who p{font-size:var(--f-sup);margin:6px 0 0}
-.sheet .lead{font-size:36px}
-.reach{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px;margin-top:44px;align-items:stretch}
-.call{background:var(--hero);border-radius:40px;padding:40px;display:flex;flex-direction:column;justify-content:center}
+.who h2{font-size:80px;line-height:1}
+.who p{font-size:var(--f-body);margin:10px 0 0}
+.sheet .lead{font-size:var(--f-body);line-height:1.35}
+.reach{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:36px;margin-top:44px;align-items:stretch}
+.call{background:var(--hero);border-radius:40px;padding:36px 36px 36px 40px;display:flex;flex-direction:column;justify-content:center}
 .call .kick{display:block}
-.call .num{font-family:var(--serif);font-size:72px;line-height:1.05;white-space:nowrap}
-.call .when{font-size:30px;line-height:1.35;margin-top:16px}
-.qr{border:3px solid var(--arroyo);border-radius:40px;padding:28px;text-align:center;font-size:28px;line-height:1.3}
+.call-k{display:flex;gap:14px;align-items:center;font-size:var(--f-sup);font-weight:700;color:var(--nightfall);margin-bottom:14px}
+.call .num{font-family:var(--serif);font-size:76px;line-height:1.05;white-space:nowrap}
+.call .when{font-size:var(--f-sup);line-height:1.35;margin-top:14px}
+.qr{border:3px solid var(--arroyo);border-radius:40px;padding:28px;text-align:center;font-size:var(--f-sup);line-height:1.3}
+.qr-k{display:block;font-weight:700;color:var(--nightfall);font-size:30px}
 .qr .code{width:230px;height:230px;margin:0 auto 16px}
 .qr .code svg{width:100%;height:100%;display:block}
 .sheet .fine{margin-top:32px}
@@ -633,10 +635,10 @@ img.av{object-fit:cover;box-shadow:0 0 0 6px var(--pearl)}
     <div class="who"><img class="av" src="../assets/photos/rosa.jpg" alt=""><div><h2 id="rosaH">Rosa</h2><p data-t="rosa_role"></p></div></div>
     <p class="lead" data-t="rosa_lead"></p>
     <div class="reach">
-      <div class="call"><div class="num">(661) 555-0142</div><div class="when" data-t="rosa_when"></div></div>
-      <div class="qr"><div class="code" id="qr"></div><span data-t="qr_text"></span></div>
+      <div class="call"><span class="call-k"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span data-t="rosa_callk"></span></span><div class="num">(661) 555-0142</div><div class="when" data-t="rosa_when"></div></div>
+      <div class="qr"><div class="code" id="qr"></div><span class="qr-k"><span data-t="qr_text"></span></span></div>
     </div>
-    <button class="btn" data-cb style="margin-top:36px"><span data-t="cb_open"></span></button>
+    <button class="btn" data-cb style="margin-top:36px"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span data-t="cb_open"></span></button>
     <button class="btn2" id="sheetClose"><span data-t="close"></span></button>
   </div>
 
@@ -713,7 +715,7 @@ const T={
   rosa_role:"Community health worker",
   rosa_lead:"She can help you book and go with you. It’s free, and she doesn’t ask about papers.",
   call_text:"Call or text",rosa_when:"Monday to Friday, 9 to 5",
-  qr_text:"Scan to text her",take_card:"Or take a card from the stand below. Her number is on it.",close:"Close"},
+  rosa_callk:"Call or text",qr_text:"Scan to text her",take_card:"Or take a card from the stand below. Her number is on it.",close:"Close"},
  es:{h_home:"¿Necesita una mamografía?",home_lead:"Las mujeres de 40 años o más deben hacerse una\u00a0cada\u00a02\u00a0años.",
   cta_check:"Ver si la necesito",cta_how:"Cómo funciona",nothing_saved:"No se guarda nada de lo que toque aquí.",back:"Atrás",
   two_q:"3 preguntas",ins_k:"Una pregunta más",ins_q:"¿Tiene seguro médico?",ins_opts:["Sí, un plan de salud","Medi-Cal","No","No sé"],ins_skip:"Saltar esta pregunta",ins_change:"Cambiar",ins_why:"Le preguntamos para decirle quién la paga.",ins_why2:"Su respuesta no se guarda.",
@@ -765,7 +767,7 @@ const T={
   rosa_role:"Promotora de salud",
   rosa_lead:"Le ayuda a hacer la cita y puede ir con usted. Es gratis y no pregunta por papeles.",
   call_text:"Llame o mande un texto",rosa_when:"De lunes a viernes, de 9 a 5",
-  qr_text:"Escanee para escribirle",take_card:"O tome una tarjeta del soporte de abajo. Ahí está su número.",close:"Cerrar"},
+  rosa_callk:"Llame o escriba",qr_text:"Escanee para escribirle",take_card:"O tome una tarjeta del soporte de abajo. Ahí está su número.",close:"Cerrar"},
  pa:{h_home:"ਕੀ ਤੁਹਾਨੂੰ ਮੈਮੋਗ੍ਰਾਮ ਦੀ ਲੋੜ ਹੈ?",home_lead:"40 ਸਾਲ ਜਾਂ ਵੱਧ ਉਮਰ ਦੀਆਂ ਔਰਤਾਂ ਨੂੰ ਹਰ 2 ਸਾਲ ਬਾਅਦ ਇੱਕ ਕਰਵਾਉਣਾ ਚਾਹੀਦਾ ਹੈ।",
   cta_check:"ਦੇਖੋ ਕਿ ਮੈਨੂੰ ਲੋੜ ਹੈ",cta_how:"ਇਹ ਕਿਵੇਂ ਹੁੰਦਾ ਹੈ",nothing_saved:"ਇੱਥੇ ਤੁਸੀਂ ਜੋ ਵੀ ਦਬਾਉਂਦੇ ਹੋ, ਉਹ ਸੇਵ ਨਹੀਂ ਹੁੰਦਾ।",back:"ਪਿੱਛੇ",
   two_q:"3 ਸਵਾਲ",q_age:"ਤੁਹਾਡੀ ਉਮਰ ਕਿੰਨੀ ਹੈ?",q_fam:"ਕੀ ਤੁਹਾਡੀ ਮਾਂ, ਭੈਣ ਜਾਂ ਧੀ ਨੂੰ ਛਾਤੀ ਦਾ ਕੈਂਸਰ ਹੋਇਆ ਹੈ?",fams:["ਹਾਂ","ਨਹੀਂ","ਪਤਾ ਨਹੀਂ"],q_last:"ਤੁਹਾਡਾ ਪਿਛਲਾ ਮੈਮੋਗ੍ਰਾਮ ਕਦੋਂ ਹੋਇਆ ਸੀ?",cta_see:"ਮੇਰਾ ਜਵਾਬ ਦੇਖੋ",
