@@ -101,6 +101,21 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0}
 .skip{background:none;border:0;font-size:36px;font-weight:700;color:var(--act);text-decoration:underline;text-underline-offset:8px;padding:20px 32px;min-height:96px}
 .private{text-align:center;max-width:820px}
 /* still there? before the screen clears */
+/* insurance: one question after "you're due", then the path that fits her answer */
+.ins{margin-top:44px}
+#insAsk{margin-top:72px}
+.ins h2{font-size:var(--f-head);line-height:1.15;margin-top:8px}
+.ins .opts{margin-top:28px}
+.ins .skip{display:block;margin:12px auto 0}
+.ins-sum{font-size:var(--f-sup);margin:0}
+.link{background:none;border:0;padding:8px 12px;font-size:var(--f-sup);font-weight:700;color:var(--act);text-decoration:underline;text-underline-offset:6px}
+.ins-a{background:var(--sand);border-radius:36px;padding:40px 44px;margin-top:20px;animation:qin 320ms var(--glide)}
+.ins-a h3{font-family:var(--serif);font-weight:400;font-size:52px;line-height:1.1;margin:0}
+.ins-a p{font-size:var(--f-body);line-height:1.35;margin:16px 0 0}
+.org{display:flex;gap:36px;align-items:center;background:var(--pearl);border-radius:28px;padding:28px 32px;margin-top:28px}
+.org .qrv{width:200px;height:200px;flex:none}
+.org b{display:block;font-size:40px}.org .tel{font-size:52px;font-weight:700;letter-spacing:.01em;margin:6px 0}.org small{font-size:var(--f-label);display:block}
+@media (prefers-reduced-motion:reduce){.ins-a{animation:none}}
 #stillSheet h2{font-size:var(--f-head);line-height:1.15}
 #stillSheet .count{font-family:var(--serif);font-size:var(--f-title);line-height:1;margin:24px 0 8px}
 @media (prefers-reduced-motion:reduce){#v-quiz .qblock.cur{animation:none}}
@@ -472,7 +487,13 @@ img.av{object-fit:cover;box-shadow:0 0 0 6px var(--pearl)}
   <!-- 3. the answer, today's next step, the four steps, Rosa -->
   <section class="view" id="v-result" aria-label="Your answer">
     <div class="verdict"><p class="kick" data-t="your_answer" style="margin:0"></p><h1 id="vT"></h1><p id="vP"></p>
-      <div class="nextstep" id="today"><p><b data-t="today_b"></b> <span data-t="today_s"></span></p><div class="ns-acts" id="resFootDue"></div></div></div>
+      <div class="ins" id="ins">
+        <div id="insAsk"><p class="kick" data-t="ins_k"></p><h2 data-t="ins_q"></h2><div class="opts" id="insOpts"></div>
+          <button class="skip" data-insskip><span data-t="ins_skip"></span></button></div>
+        <div id="insDone" hidden><p class="ins-sum"><span id="insSum"></span> <button class="link" data-inschange><span data-t="ins_change"></span></button></p>
+          <div class="ins-a" id="insA"></div></div>
+      </div>
+      <div class="nextstep" id="today"><p id="todayP"><b data-t="today_b"></b> <span data-t="today_s"></span></p><div class="ns-acts" id="resFootDue"></div></div></div>
     <div class="trail" id="trail"></div>
     <div class="faq" id="faq"><button class="acc-h row quiet" data-qs="faq"><img src="../assets/icons/question.svg" alt=""><span><b data-t="faq_h"></b><small data-t="faq_s"></small></span><svg class="chev" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <div class="res-foot" id="resFoot"></div>
@@ -595,7 +616,13 @@ img.av{object-fit:cover;box-shadow:0 0 0 6px var(--pearl)}
 const T={
  en:{h_home:"Do you need a mammogram?",home_lead:"Women 40 and older should get\u00a0one\u00a0every\u00a02\u00a0years.",
   cta_check:"See if I need one",cta_how:"How it works",nothing_saved:"Nothing you tap here is saved.",back:"Back",
-  two_q:"3 questions",q_of:"Question {n} of 3",skip:"Skip this question",quiz_private:"Only you can see this screen. Nothing you tap is saved.",
+  two_q:"3 questions",ins_k:"One more question",ins_q:"Do you have health insurance?",ins_opts:["Yes, a health plan","Medi-Cal","No","Not sure"],ins_skip:"Skip",ins_change:"Change",
+  ins_sum:"Insurance:",ins_sum_skip:"You skipped the insurance question.",cta_signup:"Have Rosa sign me up",ewc_s:"Free call, any day, any time. Scan to call from your phone.",
+  ins_a:[["Your plan pays for it","Most health plans cover a mammogram every 2 years, at no cost to you."],
+         ["Medi-Cal pays for it","Medi-Cal covers a mammogram every 2 years, at no cost to you."],
+         ["You can still get one for free","Every Woman Counts is a California program. It pays for mammograms for women 40 and older with no insurance or limited insurance."],
+         ["Rosa can check for you","She can find out what your plan covers. If you have no insurance, she can sign you up for a free mammogram."],
+         ["",""]],q_of:"Question {n} of 3",skip:"Skip this question",quiz_private:"Only you can see this screen. Nothing you tap is saved.",
   still_h:"Are you still here?",still_p:"This screen clears itself in a few seconds, so the next person can’t see your answers.",still_b:"I’m still here",q_age:"How old are you?",q_fam:"Has your mother, sister or daughter had breast cancer?",fams:["Yes","No","Not sure"],q_last:"When was your last mammogram?",cta_see:"See my answer",
   ages:["Under 40","40 to 49","50 to 74","75 or older"],lasts:["Never","In the last year","1 to 2 years ago","More than 2 years ago","Not sure"],
   your_answer:"Your answer",
@@ -640,7 +667,13 @@ const T={
   qr_text:"Scan to text her",take_card:"Or take a card from the stand below. Her number is on it.",close:"Close"},
  es:{h_home:"¿Necesita una mamografía?",home_lead:"Las mujeres de 40 años o más deben hacerse una\u00a0cada\u00a02\u00a0años.",
   cta_check:"Ver si la necesito",cta_how:"Cómo funciona",nothing_saved:"No se guarda nada de lo que toque aquí.",back:"Atrás",
-  two_q:"3 preguntas",q_of:"Pregunta {n} de 3",skip:"Saltar esta pregunta",quiz_private:"Solo usted puede ver esta pantalla. No se guarda nada de lo que toque.",
+  two_q:"3 preguntas",ins_k:"Una pregunta más",ins_q:"¿Tiene seguro médico?",ins_opts:["Sí, un plan de salud","Medi-Cal","No","No sé"],ins_skip:"Saltar",ins_change:"Cambiar",
+  ins_sum:"Seguro:",ins_sum_skip:"Usted saltó la pregunta del seguro.",cta_signup:"Que Rosa me inscriba",ewc_s:"Llamada gratis, cualquier día y hora. Escanee para llamar desde su teléfono.",
+  ins_a:[["Su plan la paga","La mayoría de los planes cubren una mamografía cada 2 años, sin costo para usted."],
+         ["Medi-Cal la paga","Medi-Cal cubre una mamografía cada 2 años, sin costo para usted."],
+         ["Aun así puede hacérsela gratis","Every Woman Counts es un programa de California. Paga la mamografía a mujeres de 40 años o más sin seguro o con seguro limitado."],
+         ["Rosa lo puede revisar","Ella puede ver qué cubre su plan. Si no tiene seguro, la puede inscribir para una mamografía gratis."],
+         ["",""]],q_of:"Pregunta {n} de 3",skip:"Saltar esta pregunta",quiz_private:"Solo usted puede ver esta pantalla. No se guarda nada de lo que toque.",
   still_h:"¿Sigue aquí?",still_p:"Esta pantalla se borra sola en unos segundos, para que la siguiente persona no vea sus respuestas.",still_b:"Sigo aquí",q_age:"¿Cuántos años tiene?",q_fam:"¿Su mamá, hermana o hija ha tenido cáncer de seno?",fams:["Sí","No","No sé"],q_last:"¿Cuándo fue su última mamografía?",cta_see:"Ver mi respuesta",
   ages:["Menos de 40","40 a 49","50 a 74","75 o más"],lasts:["Nunca","En el último año","Hace 1 a 2 años","Hace más de 2 años","No sé"],
   your_answer:"Su respuesta",
@@ -709,7 +742,7 @@ const T={
 const ICONS=["discover-magnifier","schedule-calendar","screen-gown","followup-letter"];
 const CHECK='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg>';
 const $=id=>document.getElementById(id), screen=$("screen");
-let lang="en", age=null, last=null, fam=null, verdictKey=null, qi=0;
+let lang="en", age=null, last=null, fam=null, verdictKey=null, qi=0, ins=null;
 
 // 40 to 74 every 2 years; 1 to 2 years ago counts as "may be due".
 // Family history (mother, sister or daughter): under 40 she should ask a doctor about starting early (Fiona, 25 Nov).
@@ -754,7 +787,26 @@ function render(){
     // when she is due, booking is the main action and Rosa is the second; otherwise Rosa leads
     // when she should book, the buttons sit inside "Your next step", right under the answer; otherwise Rosa and Done close the page
     const book=due||verdictKey==="early";
-    $("resFootDue").innerHTML=book?`<button class="btn" data-go="book"><span>${t.cta_book??T.en.cta_book}</span></button><button class="btn2" data-rosa><span>${t.cta_rosa_q??T.en.cta_rosa_q}</span></button>`:"";
+    const g=k=>t[k]??T.en[k], B=(cls,attr,k)=>`<button class="${cls}" ${attr}><span>${g(k)}</span></button>`;
+    // when she is due, ask about insurance first; the way forward appears after she answers or skips
+    $("ins").style.display=due?"block":"none";
+    $("insOpts").innerHTML=(t.ins_opts||T.en.ins_opts).map((x,i)=>`<button class="opt" data-ins="${i}" aria-pressed="${ins===i}">${x}</button>`).join("");
+    $("insAsk").hidden=!due||ins!==null; $("insDone").hidden=!due||ins===null;
+    if(due&&ins!==null){
+      $("insSum").textContent=ins===-1?g("ins_sum_skip"):`${g("ins_sum")} ${(t.ins_opts||T.en.ins_opts)[ins]}`;
+      const a=(t.ins_a||T.en.ins_a)[ins===-1?4:ins];
+      $("insA").innerHTML=ins===-1?"":`<h3>${a[0]}</h3><p>${a[1]}</p>`+(ins===2?`<div class="org"><div class="qrv" id="qrEwc"></div><div><b>Every Woman Counts</b><div class="tel">1-800-511-2300</div><small>${g("ewc_s")}</small></div></div>`:"");
+      $("insA").style.display=ins===-1?"none":"block";
+      if(ins===2)qrInto("qrEwc","tel:+18005112300");
+    }
+    if(due&&ins===null){$("today").style.display="none";$("faq").style.display="none"}
+    // with no insurance the card above already answers "is it free?", so the questions row would only crowd the page
+    if(due&&ins===2)$("faq").style.display="none";
+    // no insurance: Rosa signs her up first; not sure: Rosa checks first; otherwise book first
+    $("todayP").style.display=due&&(ins===2||ins===3)?"none":"block";
+    $("resFootDue").innerHTML=!book?"":ins===2&&due?B("btn","data-cb","cta_signup")+B("btn2",'data-go="book"',"cta_book")
+      :ins===3&&due?B("btn","data-rosa","cta_rosa_q")+B("btn2",'data-go="book"',"cta_book")
+      :B("btn",'data-go="book"',"cta_book")+B("btn2","data-rosa","cta_rosa_q");
     $("resFoot").innerHTML=book?"":`<button class="btn" data-rosa><span>${t.cta_rosa_q??T.en.cta_rosa_q}</span></button><button class="btn2" data-done><span>${t.cta_done??T.en.cta_done}</span></button>`;
   }
 }
@@ -816,7 +868,7 @@ function daySet(i,now){dayI=Math.max(0,Math.min(3,i));dayTo=-dayI*dayW;dayMark()
     let to=Math.round(-proj/dayW);if(Math.abs(v)>400)to=v<0?Math.max(to,dayI+1):Math.min(to,dayI-1);
     dayV=v;daySet(Math.max(dayI-1,Math.min(dayI+1,to)))};
   st.addEventListener("pointerup",end);st.addEventListener("pointercancel",end)}
-function reset(){qi=0;dayI=0;cbDigits="";age=null;last=null;fam=null;verdictKey=null;lang="en";render();go("home")}
+function reset(){qi=0;ins=null;dayI=0;cbDigits="";age=null;last=null;fam=null;verdictKey=null;lang="en";render();go("home")}
 function back(){if($("sheet").classList.contains("on")){closeRosa();return}if(screen.dataset.view==="quiz"&&qi>0){qi--;render();return}go(hist.pop()||"home",true)}
 function openRosa(){$("scrim").classList.add("on");$("sheet").classList.add("on")}
 function closeRosa(){$("scrim").classList.remove("on");document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("on"))}
@@ -829,6 +881,9 @@ document.addEventListener("click",e=>{
   else if(b.dataset.age){age=+b.dataset.age;render();nextQ()}
   else if(b.dataset.fam){fam=+b.dataset.fam;render();nextQ()}
   else if(b.dataset.last){last=+b.dataset.last;render();nextQ()}
+  else if(b.dataset.ins){ins=+b.dataset.ins;render()}
+  else if(b.hasAttribute("data-insskip")){ins=-1;render()}
+  else if(b.hasAttribute("data-inschange")){ins=null;render()}
   else if(b.id==="skip"){if(qi===0)age=-1;else if(qi===1)fam=-1;else last=-1;nextQ(0)}
   else if(b.hasAttribute("data-rosa")){openRosa()}
   else if(b.id==="sheetClose"||b.hasAttribute("data-close")){closeRosa()}
@@ -863,7 +918,7 @@ document.addEventListener("click",e=>{
 });
 $("scrim").addEventListener("click",closeRosa);
 // short pause so she sees her choice turn on before the next question slides in
-let qT;function nextQ(wait=260){clearTimeout(qT);qT=setTimeout(()=>{if(qi<2){qi++;render()}else{verdictKey=verdict(age,last,fam);render();go("result")}},wait)}
+let qT;function nextQ(wait=260){clearTimeout(qT);qT=setTimeout(()=>{if(qi<2){qi++;render()}else{verdictKey=verdict(age,last,fam);ins=null;render();go("result")}},wait)}
 $("cbOk").addEventListener("change",()=>{$("cbErr").textContent=""});
 
 // a public screen: clear everything after 60 seconds without a touch
@@ -904,7 +959,7 @@ function jump(j){
   else go(j);
 }
 const P=new URLSearchParams(location.search);
-if(P.get("lang"))lang=P.get("lang"); if(P.get("q"))qi=+P.get("q");
+if(P.get("lang"))lang=P.get("lang"); if(P.get("q"))qi=+P.get("q"); if(P.get("ins"))ins=+P.get("ins");
 if(P.get("age"))age=+P.get("age"); if(P.get("last"))last=+P.get("last"); if(P.get("fam"))fam=+P.get("fam");
 if(P.get("view")==="result"&&age!==null&&last!==null)verdictKey=verdict(age,last,fam??1);
 render(); if(P.get("view"))go(P.get("view")); if(P.get("rosa"))openRosa();
