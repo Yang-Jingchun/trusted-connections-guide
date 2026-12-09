@@ -4,12 +4,15 @@
 import os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 SH = os.path.join(HERE, "..", "shapes")
-W, H, BG = 450, 1900, "#F4F1EC"
+W, H, BG = 600, 1900, "#F4F1EC"
+# positions below were drawn for a 450 mm panel; x and size scale to the current width
+SX = W / 450
 
 def shape(name, cx, cy, d, rot=0):
     src = open(os.path.join(SH, name + ".svg")).read()
     vb = re.search(r'viewBox="([^"]+)"', src).group(1)
     inner = re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", src, flags=re.S)
+    cx, d = cx * SX, round(d * (1 + (SX - 1) * 0.6))
     x, y = cx - d / 2, cy - d / 2
     return (f'<g transform="rotate({rot} {cx} {cy})"><svg x="{x:.1f}" y="{y:.1f}" width="{d}" height="{d}" '
             f'viewBox="{vb}" overflow="visible">{inner}</svg></g>')

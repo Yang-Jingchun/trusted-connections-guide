@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trusted Connections v30</title>
 <link rel="stylesheet" href="../tokens-v0.3.css">
 <style>
@@ -886,6 +886,23 @@ button:focus:not(:focus-visible),summary:focus:not(:focus-visible){outline:none}
 .langopt[aria-pressed="true"]{border:2px solid var(--act);padding:11px 15px 11px 19px}
 .langopt[aria-pressed="true"] .lr{background:var(--act);border-color:var(--act)}
 .langopt[aria-pressed="true"] .lr svg{opacity:1}
+/* on a real phone: the page fills the whole screen. The strip under the phone's clock follows the page
+   (clear over the coloured top, white once the page scrolls), and the white tab bar runs to the bottom edge */
+@media (max-width:500px){
+  html,body{background:var(--pearl)}
+  .device{position:fixed;inset:0;height:auto}
+  .status{display:block;height:env(safe-area-inset-top,0px);padding:0}
+  .status>*{display:none}
+  .device #v-home .bar{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+  .device .shead,.device .qhead{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+  .device .askhead,.device .ph{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+  .device .tabs{padding-bottom:env(safe-area-inset-bottom,0px)}
+  .device #v-ask{inset:0 0 calc(58px + env(safe-area-inset-bottom,0px))}
+  .device #v-home{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  .device .sfoot{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  .device .sheet{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  .device .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body>
