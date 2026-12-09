@@ -915,8 +915,9 @@ button:focus:not(:focus-visible),summary:focus:not(:focus-visible){outline:none}
 .qstep{padding-top:8px}
 .qof{font-size:14px;line-height:1.3;color:var(--text-2);margin:0 0 4px}
 .qpane .ql{margin-top:0}
-.qback{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-top:8px;background:none;border:0;padding:10px 12px 10px 0;font-size:15px;font-weight:700;color:var(--raven)}
-.result .qback{margin:0;justify-self:start;font-weight:600;color:var(--text-2)}
+/* Back: a small pill in the same light purple as a chosen answer, white text and an arrow */
+.qback{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:12px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--nova);color:#fff;font-size:15px;font-weight:700}
+.qlink{display:inline-flex;align-items:center;gap:4px;justify-self:start;min-height:44px;background:none;border:0;padding:10px 12px 10px 0;font-size:15px;font-weight:600;color:var(--text-2)}
 .qwhy{font-size:15px;line-height:1.45;color:var(--raven);margin:-4px 0 12px}
 /* on a real phone: the page fills the whole screen. The strip under the phone's clock follows the page
    (clear over the coloured top, white once the page scrolls), and the white tab bar runs to the bottom edge */
@@ -1090,7 +1091,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON
 let done=store.get("tc6-done",[]);
 const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 // one line icon set, 2px stroke, takes the colour of its text
-const IC={chev:'<path d="M9 6l6 6-6 6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',msg:'<path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.3A8 8 0 1 1 20 12z"/>',phone:'<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 4 5a2 2 0 0 1 2-2z"/>',
+const IC={left:'<path d="M19 12H5M11 6l-6 6 6 6"/>',chev:'<path d="M9 6l6 6-6 6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',msg:'<path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.3A8 8 0 1 1 20 12z"/>',phone:'<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 4 5a2 2 0 0 1 2-2z"/>',
  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M16 3v4M8 3v4M3.5 10h17"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',ext:'<path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
  pen:'<path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',back:'<path d="M15 5l-7 7 7 7"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
  send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',user:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>'};
@@ -1227,7 +1228,7 @@ function wireQuiz(){
   const steps=()=>a===3?["age"]:a===0?["age","fam"]:["age","fam","last"];
   const Q={age:["How old are you?",AGES,""],fam:["Has your mother, sister or daughter had breast cancer?",FAM," three"],last:["When was your last mammogram?",LAST,""]};
   const val=id=>({age:a,fam:f,last:l})[id];
-  const back=`<button class="qback" data-qback>${ic("back",18)}Back</button>`;
+  const back=`<button class="qback" data-qback>${ic("left",18)}Back</button>`;
   const show=dir=>{const S=steps(),box=$("qstep"),h0=box.offsetHeight;
     if(k<S.length){const id=S[k],[lab,opts,cls]=Q[id];
       // a small "2 of 3" over the question, the question itself strongest, Back as a quiet button under the answers
@@ -1253,7 +1254,7 @@ function wireQuiz(){
       next==="book"?""
       :next==="remind"?`<button class="btn2 wide" data-cal>${ic("cal")}Remind me later</button>`
       // under 40: nothing to book yet, so she can pass the card to a woman who is 40 or older
-      :next==="pass"?`<p class="passq">Know a woman 40 or older? Send her this card so she can check too.</p><button class="btn2 wide" data-qpass>${ic("send")}Send the Pass-It-On card</button>`:""}${back.replace("Back","Change my answers")}</div>${next==="book"?`<div id="ins">${insHTML()}</div>`:""}`;
+      :next==="pass"?`<p class="passq">Know a woman 40 or older? Send her this card so she can check too.</p><button class="btn2 wide" data-qpass>${ic("send")}Send the Pass-It-On card</button>`:""}<button class="qlink" data-qback>${ic("back",18)}Change my answers</button></div>${next==="book"?`<div id="ins">${insHTML()}</div>`:""}`;
     $("qres").querySelectorAll("[data-qback]").forEach(b=>b.onclick=()=>{k=steps().length-1;show(-1)});
     // the footer "Talk with Rosa" sends her answers along, insurance included
     quizDraft=next==="book"?DRAFT.quiz(a,l,f,n):null;
