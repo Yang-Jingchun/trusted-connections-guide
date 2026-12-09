@@ -342,12 +342,17 @@ img.av{object-fit:cover;box-shadow:0 0 0 6px var(--pearl)}
 .acc.quiet .pnl{background:var(--pearl)}
 .pnl p{font-size:var(--f-sup);line-height:1.4;margin:0}
 /* questions page: the guide code leads, common questions below it */
-.guide-qr{display:flex;gap:40px;align-items:center;background:var(--solara);border-radius:40px;padding:40px 44px;margin-top:40px}
-.guide-qr .qrv{width:280px;height:280px;flex:none;padding:18px}
+.guide-qr{display:flex;gap:36px;align-items:center;background:var(--solara);border-radius:40px;padding:32px 40px;margin-top:32px}
+.guide-qr .qrv{width:240px;height:240px;flex:none;padding:16px}
 .guide-qr b{display:block;font-size:44px;line-height:1.2}
 .guide-qr p{font-size:var(--f-sup);line-height:1.4;margin:12px 0 0;color:#4A4A40}
-.guide-h{font-size:var(--f-head);margin-top:72px}
-#v-guide .res-foot{margin-top:auto;padding-top:40px}
+.guide-h{font-size:var(--f-head);margin-top:48px}
+.guide-ready{list-style:none;margin:0 0 4px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.guide-ready li{display:flex;gap:16px;align-items:center;background:var(--sand);border-radius:24px;padding:16px 20px;font-size:30px;line-height:1.25}
+.guide-ready img{width:60px;height:60px;flex:none}
+#v-guide .res-foot{margin-top:auto;padding-top:32px}
+/* an opened answer can make this page taller than the screen: let it scroll instead of cutting off Done */
+#v-guide{overflow-y:auto;scrollbar-width:none}#v-guide::-webkit-scrollbar{display:none}
 .qrp{display:flex;gap:32px;align-items:center}
 .qrp .qrv{width:224px;height:224px;flex:none;padding:16px;background:var(--pearl);border-radius:20px}
 .qrp b{display:block;font-size:38px;line-height:1.2}
@@ -660,8 +665,8 @@ const T={
  en:{h_home:"Do you need a mammogram?",home_lead:"Women 40 and older should get\u00a0one\u00a0every\u00a02\u00a0years.",
   cta_check:"See if I need one",cta_how:"How it works",nothing_saved:"Nothing you tap here is saved.",back:"Back",
   two_q:"3 questions",ins_k:"One more question",ins_q:"Do you have health insurance?",ins_opts:["Yes, a health plan","Medi-Cal","No","Not sure"],ins_skip:"Skip this question",ins_change:"Change",ins_why:"We ask so we can tell you who pays for it.",ins_why2:"Your answer is not saved.",
-  ins_sum:"Insurance:",cta_howbook_m:"How to book a mammogram",ins_rosa:"Rosa is a health worker here. She can answer your questions and book it with you.",cta_talk_rosa:"Talk to Rosa",cta_ask:"Need help?",cta_guide:"Questions about mammograms",
-  h_guide:"Questions about mammograms",guide_p:"Open the screening guide on your phone. It answers your questions, in your language.",guide_qh:"Common questions",org_s:"Scan to call from your phone.",ins_sum_skip:"You skipped the insurance question.",cta_signup:"Have Rosa sign me up",ewc_s:"Free call, any day, any time. Scan to call from your phone.",
+  ins_sum:"Insurance:",cta_howbook_m:"How to book a mammogram",ins_rosa:"Rosa is a health worker here. She can answer your questions and book it with you.",cta_talk_rosa:"Talk to Rosa",cta_ask:"Need help? Talk to a health worker",cta_guide:"Questions about mammograms",
+  h_guide:"Questions about mammograms",guide_p:"Open the screening guide on your phone. It answers your questions, in your language.",guide_qh:"Common questions",guide_bring_q:"What should I bring?",org_s:"Scan to call from your phone.",ins_sum_skip:"You skipped the insurance question.",cta_signup:"Have Rosa sign me up",ewc_s:"Free call, any day, any time. Scan to call from your phone.",
   ins_a:[["Use your health plan","It covers a mammogram every 2 years, at no cost to you."],
          ["Use your Medi-Cal","It covers a mammogram every 2 years, at no cost to you."],
          ["You can get one for free","Links for Life, a group in Bakersfield, gives free mammograms to women with no insurance."],
@@ -712,8 +717,8 @@ const T={
  es:{h_home:"¿Necesita una mamografía?",home_lead:"Las mujeres de 40 años o más deben hacerse una\u00a0cada\u00a02\u00a0años.",
   cta_check:"Ver si la necesito",cta_how:"Cómo funciona",nothing_saved:"No se guarda nada de lo que toque aquí.",back:"Atrás",
   two_q:"3 preguntas",ins_k:"Una pregunta más",ins_q:"¿Tiene seguro médico?",ins_opts:["Sí, un plan de salud","Medi-Cal","No","No sé"],ins_skip:"Saltar esta pregunta",ins_change:"Cambiar",ins_why:"Le preguntamos para decirle quién la paga.",ins_why2:"Su respuesta no se guarda.",
-  ins_sum:"Seguro:",cta_howbook_m:"Cómo hacer la cita",ins_rosa:"Rosa es trabajadora de salud aquí. Puede responder sus preguntas y hacer la cita con usted.",cta_talk_rosa:"Hablar con Rosa",cta_ask:"¿Necesita ayuda?",cta_guide:"Preguntas sobre la mamografía",
-  h_guide:"Preguntas sobre la mamografía",guide_p:"Abra la guía en su teléfono. Responde sus preguntas, en su idioma.",guide_qh:"Preguntas comunes",org_s:"Escanee para llamar desde su teléfono.",ins_sum_skip:"Usted saltó la pregunta del seguro.",cta_signup:"Que Rosa me inscriba",ewc_s:"Llamada gratis, cualquier día y hora. Escanee para llamar desde su teléfono.",
+  ins_sum:"Seguro:",cta_howbook_m:"Cómo hacer la cita",ins_rosa:"Rosa es trabajadora de salud aquí. Puede responder sus preguntas y hacer la cita con usted.",cta_talk_rosa:"Hablar con Rosa",cta_ask:"¿Necesita ayuda? Hable con una promotora",cta_guide:"Preguntas sobre la mamografía",
+  h_guide:"Preguntas sobre la mamografía",guide_p:"Abra la guía en su teléfono. Responde sus preguntas, en su idioma.",guide_qh:"Preguntas comunes",guide_bring_q:"¿Qué llevo ese día?",org_s:"Escanee para llamar desde su teléfono.",ins_sum_skip:"Usted saltó la pregunta del seguro.",cta_signup:"Que Rosa me inscriba",ewc_s:"Llamada gratis, cualquier día y hora. Escanee para llamar desde su teléfono.",
   ins_a:[["Use su plan de salud","Cubre una mamografía cada 2 años, sin costo para usted."],
          ["Use su Medi-Cal","Cubre una mamografía cada 2 años, sin costo para usted."],
          ["Puede hacérsela gratis","Links for Life, un grupo de Bakersfield, da mamografías gratis a mujeres sin seguro."],
@@ -866,8 +871,11 @@ function go(v,isBack){
   screen.dataset.view=v;
   // the day page's code opens the phone guide at step 3, in her language
   if(v==="day"&&!isBack)daySet(0,true);
-  if(v==="guide"){const t2=T[lang],set=t2.faq||T.en.faq;
-    $("guideQs").innerHTML=set.map(([q,a,s])=>`<div class="qi"><button class="qq" aria-expanded="false"><span>${q}</span><svg class="chev" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="qa"><div><p>${a}</p><small>${t2.faq_src??T.en.faq_src} ${s}</small></div></div></div>`).join("");
+  if(v==="guide"){const t2=T[lang],set=[...(t2.faq||T.en.faq)],CH=`<svg class="chev" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+    // "what to bring" is one of the questions; its answer is the four things, each with its icon
+    const bring=`<ul class="guide-ready">${(t2.ready||T.en.ready).map((x,i)=>`<li><img src="../assets/stage-icons/${READY_IC[i]}.png" alt="">${x}</li>`).join("")}</ul>`;
+    set.splice(1,0,[t2.guide_bring_q??T.en.guide_bring_q,bring,"Cedars-Sinai",true]);
+    $("guideQs").innerHTML=set.map(([q,a,s,html])=>`<div class="qi"><button class="qq" aria-expanded="false"><span>${q}</span>${CH}</button><div class="qa"><div>${html?a:`<p>${a}</p>`}<small>${t2.faq_src??T.en.faq_src} ${s}</small></div></div></div>`).join("");
     qrInto("qrGuide",handoff("discover"))}
   document.querySelectorAll("#v-book .acc-h").forEach(x=>{x.setAttribute("aria-expanded","false");x.parentElement.classList.remove("open")});
   // forward: the new page comes from the right; back: from the left. The old page leaves the opposite way

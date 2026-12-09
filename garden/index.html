@@ -46,8 +46,15 @@ body.wall .wallview{display:block}
 .pill svg{width:32px;height:32px}
 #newer{top:312px}
 /* above the pile: the total and what it counts, so the number sits with its flowers; flowers scroll under it */
-.ghead{position:absolute;left:0;right:0;top:0;height:296px;padding:28px 32px 0;background:rgba(255,255,255,.72);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:none}
+.ghead{position:absolute;left:0;right:0;top:0;height:296px;padding:28px 32px 0;pointer-events:none}
+/* blur that builds up toward the top: stacked layers, each stronger one masked to a shorter band, under a white wash */
+.gblur{position:absolute;left:0;right:0;top:0;height:380px;pointer-events:none}
+.gblur i{position:absolute;inset:0}
+.gblur i:nth-child(1){-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.gblur i:nth-child(2){-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);-webkit-mask-image:linear-gradient(#000 45%,transparent 80%);mask-image:linear-gradient(#000 45%,transparent 80%)}
+.gblur i:nth-child(3){-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(#000 30%,transparent 65%);mask-image:linear-gradient(#000 30%,transparent 65%)}
+.gblur i:nth-child(4){-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);-webkit-mask-image:linear-gradient(#000 15%,transparent 50%);mask-image:linear-gradient(#000 15%,transparent 50%)}
+.gblur::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.88),rgba(255,255,255,.7) 50%,rgba(255,255,255,0))}
 .gtxt{font-size:34px;line-height:1.3;color:var(--raven);margin-top:4px}
 .gtxt b{display:block;font-weight:500}
 /* the total rolls like a counter: each digit is a column of 0-9 twice, slid up to the right one */
@@ -86,6 +93,7 @@ body.wall .wallview{display:block}
   <div class="wrap"><div class="screen">
     <div class="garden" id="garden">
       <canvas id="cv" width="1280" height="1080" aria-label="Community garden. Each flower is one woman."></canvas>
+      <div class="gblur" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="ghead">
         <div class="total" id="total" role="img" aria-label="0"></div>
         <div class="gtxt"><b id="gtitle">women in Kern County</b> <span id="sub">learned about mammograms</span></div>
