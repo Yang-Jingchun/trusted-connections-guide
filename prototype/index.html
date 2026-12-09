@@ -918,8 +918,9 @@ button:focus:not(:focus-visible),summary:focus:not(:focus-visible){outline:none}
 .qstep{padding-top:8px}
 .qof{font-size:14px;line-height:1.3;color:var(--text-2);margin:0 0 4px}
 .qpane .ql{margin-top:0}
-/* Back: a small light-purple pill (Nova), apart from the bright purple of a chosen answer */
-.qback{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:12px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--nova);color:#fff;font-size:15px;font-weight:700;transition:transform 120ms ease-out}
+/* Back: a small light-purple pill (Nova), apart from the bright purple of a chosen answer; Raven text is the
+   strongest contrast the palette has on Nova (about 8.3:1; white was 2.1:1) */
+.qback{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:12px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--nova);color:var(--raven);font-size:15px;font-weight:700;transition:transform 120ms ease-out}
 .qback:active{transform:scale(.96)}
 /* the first event row under a section heading has no divider above it, as on Home */
 .sec-t+.evr{border-top:0}
