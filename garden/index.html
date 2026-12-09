@@ -46,9 +46,10 @@ body.wall .wallview{display:block}
 .pill svg{width:32px;height:32px}
 #newer{top:236px}
 /* above the pile: the total and what it counts, so the number sits with its flowers; flowers scroll under it */
-.ghead{position:absolute;left:0;right:0;top:0;height:220px;background:var(--pearl);padding:40px 40px 0;display:flex;align-items:flex-start;gap:28px}
-.gtxt{font-size:34px;line-height:1.25;color:var(--raven);padding-top:22px;pointer-events:none}
-.gtxt b{display:block;font-weight:700;color:var(--nightfall)}
+.ghead{position:absolute;left:0;right:0;top:0;height:236px;padding:28px 32px 0;background:rgba(255,255,255,.72);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:none}
+.gtxt{font-size:34px;line-height:1.3;color:var(--raven);margin-top:4px}
+.gtxt b{font-weight:700;color:var(--nightfall)}
 /* the total rolls like a counter: each digit is a column of 0-9 twice, slid up to the right one */
 .total{display:flex;font-family:var(--serif);font-size:144px;color:var(--nightfall);height:1.1em;overflow:hidden;font-variant-numeric:tabular-nums}
 .dg{display:block;height:1.1em;overflow:hidden}
@@ -57,8 +58,9 @@ body.wall .wallview{display:block}
 
 /* right: the question in big words, then the QR code low enough for everyone to reach */
 .panel{width:640px;height:1080px;background:var(--dawn);display:flex;flex-direction:column;padding:72px 64px 64px}
-.ask{font-family:var(--serif);font-weight:400;font-size:72px;line-height:1.1;color:var(--nightfall);margin:0;hyphens:none}
-.why{font-size:30px;line-height:1.4;color:var(--raven);margin-top:24px}
+.ask{font-family:var(--serif);font-weight:400;font-size:76px;line-height:1.08;color:var(--nightfall);margin:0;hyphens:none;text-wrap:balance}
+.ask small{display:block;font-size:44px;line-height:1.2;margin-bottom:12px;text-wrap:balance}
+.why{font-size:38px;line-height:1.35;color:var(--raven);margin-top:28px}
 .qrcard{margin-top:auto;background:var(--pearl);border-radius:32px;padding:36px 40px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
 .qrcard .qr{width:220px;height:220px;flex:none}
 .qrcard .qr svg{width:100%;height:100%;display:block}
@@ -86,12 +88,12 @@ body.wall .wallview{display:block}
       <canvas id="cv" width="1280" height="1080" aria-label="Community garden. Each flower is one woman."></canvas>
       <div class="ghead">
         <div class="total" id="total" role="img" aria-label="0"></div>
-        <div class="gtxt"><b id="gtitle">women in Kern County</b><span id="sub">learned about mammograms</span></div>
+        <div class="gtxt"><b id="gtitle">women in Kern County</b> <span id="sub">learned about mammograms</span></div>
       </div>
       <button class="pill" id="newer" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>New flowers</button>
     </div>
     <div class="panel">
-      <h1 class="ask">While your kids get their checkups, do you need a mammogram?</h1>
+      <h1 class="ask"><small>While your kids get their checkups,</small>do you need a mammogram?</h1>
       <div class="why">Women 40 and older need one every 1 to 2 years.</div>
       <div class="qrcard">
         <div class="qr" id="qr"></div>
@@ -201,7 +203,10 @@ function record(y,date,n,prev){
 /* drawing */
 const cv=document.getElementById("cv"),cx=cv.getContext("2d");
 /* a new flower falls in, bounces a few times, and nudges the flowers it lands next to */
-const GRAV=5200,BOUNCE=.38,KNOCK=1.35;let last=0;
+/* soft, like a rubber ball: lighter gravity, bouncier, squashes on each landing and stretches in the air.
+   Anticipation: it pops in under the header, rises a little, then drops. */
+const GRAV=2400,BOUNCE=.55,KNOCK=1.35,POP=.22,LIFT=.16;let last=0;
+const back=p=>{const c=1.7;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2);};
 function knock(k,now,v,px,py){const from=Math.max(0,k-PER*2);
   for(let j=from;j<k;j++){const q=pos(j),dx=q.x-px,dy=q.y-py;
     if(Math.abs(dx)<GAP*KNOCK&&Math.abs(dy)<ROW*KNOCK)P.flowers[j].jig={t:now,dir:Math.sign(dx)||1,amp:Math.min(18,v/180)};}}
@@ -214,19 +219,27 @@ function frame(now){const dt=Math.min(.033,(now-(last||now))/1000);last=now;
   const top=s;
   /* flowers */
   /* it first lands 1 to 2 places to the side of its spot, then hops over to it on the bounces, turning as it rolls */
-  P.flowers.forEach((f,k)=>{const p=pos(k);let x=p.x,y=p.y,rot=p.rot;
+  P.flowers.forEach((f,k)=>{const p=pos(k);let x=p.x,y=p.y,rot=p.rot,sx=1,sy=1;
     const F=f.fall;if(F){
-      if(F.y===null){F.y=Math.min(-FS,(top-FS*1.5)-p.y);const side=Math.random()<.5?-1:1,d=GAP*(1+Math.random());
+      if(F.y===null){F.y=Math.min(-FS,(top+40)-p.y);F.t0=now;const side=Math.random()<.5?-1:1,d=GAP*(1+Math.random());
         F.x=Math.max(LEFT,Math.min(W-FS-24,p.x+side*d))-p.x;F.vx=0;}
-      F.vy+=GRAV*dt;F.y+=F.vy*dt;F.x+=F.vx*dt;
-      if(F.y>=0){F.y=0;
-        if(F.vy>260){knock(k,now,F.vy,p.x+F.x,p.y);F.spin=(rnd(k+1200)-.5)*.6;F.hit=now;F.vy=-F.vy*BOUNCE;F.hits++;
-          const air=2*-F.vy/GRAV,to=F.hits===1?F.x*.3:0;F.vx=(to-F.x)/air;}
-        else{F.vy=0;F.vx=0;F.x*=.75;if(Math.abs(F.x)<.5)f.fall=null;}}
-      x+=F.x;y+=F.y;rot+=F.x/(FS/2);if(F.hit){const t=(now-F.hit)/1000;rot+=F.spin*Math.exp(-t*4)*Math.sin(t*14);}}
+      const age=(now-F.t0)/1000;let lift=0;
+      if(age<POP){const q=back(age/POP);sx=sy=.4+.6*q;}
+      else if(age<POP+LIFT){const q=(age-POP)/LIFT;lift=-28*Math.sin(q*Math.PI/2);sy=1+.08*q;sx=1-.05*q;}
+      else{if(!F.go){F.go=1;F.y-=28;}
+        F.vy+=GRAV*dt;F.y+=F.vy*dt;F.x+=F.vx*dt;
+        if(F.y>=0){F.y=0;
+          if(F.vy>180){knock(k,now,F.vy,p.x+F.x,p.y);F.spin=(rnd(k+1200)-.5)*.5;F.hit=now;F.sq=Math.min(.3,F.vy/5200);F.vy=-F.vy*BOUNCE;F.hits++;
+            const air=2*-F.vy/GRAV,to=F.hits===1?F.x*.45:F.hits===2?F.x*.2:0;F.vx=(to-F.x)/air;}
+          else{F.vy=0;F.vx=0;F.x*=.8;if(Math.abs(F.x)<.5&&now-F.hit>420)f.fall=null;}}
+        /* stretch with speed in the air, squash and wobble back after each landing */
+        const st=Math.min(.14,Math.abs(F.vy)/9000);sy=1+st;sx=1-st*.6;
+        if(F.hit){const t=(now-F.hit)/1000,w=F.sq*Math.exp(-t*7)*Math.cos(t*24);sy-=w;sx+=w*.8;rot+=F.spin*Math.exp(-t*3)*Math.sin(t*10);}}
+      x+=F.x;y+=F.y+lift;rot+=F.x/(FS/2);}
     if(f.jig){const t=(now-f.jig.t)/1000;if(t>.9)f.jig=null;else{const o=f.jig.amp*Math.exp(-t*5)*Math.sin(t*26);x+=f.jig.dir*o*.5;y+=Math.abs(o)*.6;rot+=o*.012;}}
     if(y-top>H||y-top<-FS*1.5)return;
-    cx.save();cx.translate(x+FS/2,y-top+FS/2);cx.rotate(rot);cx.drawImage(SPR[f.shape],-FS/2,-FS/2,FS,FS);cx.restore();});
+    /* scale from the bottom of the flower so a squash sits on the ground */
+    cx.save();cx.translate(x+FS/2,y-top+FS);cx.scale(sx,sy);cx.translate(0,-FS/2);cx.rotate(rot);cx.drawImage(SPR[f.shape],-FS/2,-FS/2,FS,FS);cx.restore();});
   /* records: a line across where each record ends, its label in the left column */
   cx.fillStyle=PEARL;cx.fillRect(0,0,LEFT-12,H);
   P.records.forEach(([date,n],i)=>{const y=lineY(n)-top;if(y<-150||y>H)return;

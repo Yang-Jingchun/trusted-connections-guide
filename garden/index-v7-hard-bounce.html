@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community garden wall screen</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+/* Community garden: a 65-inch landscape touch screen on the wall of a children's clinic waiting room
+   (Joshua's idea: mothers who skip their own screening still bring their kids to every checkup).
+   Screen pixels are 1920 x 1080 for 143.9 x 80.9 cm, so 1 cm is about 13.3 px.
+   Bottom edge at 90 cm, top at 171 cm: the total sits top left, at a standing woman's eye level, next to the flowers it counts;
+   the QR code sits in the band everyone can reach, including from a wheelchair (up to 122 cm).
+   Type follows tokens.css: Georgia for big words and numbers, Helvetica Neue for everything else.
+   One pile: women who scanned and learned about mammograms.
+   Each woman is one flower, picked at random from the 7 variations in assets/shapes, so the pile shows the whole set. */
+:root{
+  --pearl:#FFFFFF;--sand:#F4F1EC;--raven:#191919;--dawn:#FCE9DA;--arroyo:#ECE8CD;
+  --nightfall:#1D2567;--nova:#9FAFF8;--solara:#F0FDB5;--stone:#6A6A6A;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#E9E5DF;font-family:var(--sans);color:var(--raven);display:flex;align-items:center;justify-content:center;gap:48px;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid var(--nightfall);outline-offset:4px}
+
+/* the physical screen: dark bezel, scaled to fit the browser */
+.tv{padding:calc(20px * var(--k));background:#1E1E1E;border-radius:calc(24px * var(--k));box-shadow:0 24px 48px rgba(0,0,0,.2)}
+.wrap{width:calc(1920px * var(--k));height:calc(1080px * var(--k));overflow:hidden;border-radius:calc(8px * var(--k))}
+.screen{width:1920px;height:1080px;transform:scale(var(--k));transform-origin:0 0;background:var(--pearl);position:relative;display:flex;overflow:hidden}
+body.wall .tv{display:none}
+.wallview{display:none}
+body.wall .wallview{display:block}
+
+/* left: the pile of flowers, swiped with a finger */
+.garden{position:relative;width:1280px;height:1080px;touch-action:none;cursor:grab}
+.garden:active{cursor:grabbing}
+.garden canvas{display:block;transition:opacity 160ms var(--ease)}
+.garden canvas.out{opacity:0}
+.pill{position:absolute;left:50%;transform:translate(-50%,8px);opacity:0;pointer-events:none;border:2px solid var(--arroyo);border-radius:28px;background:var(--pearl);color:var(--nightfall);
+  font-size:32px;font-weight:700;height:68px;padding:0 32px;display:flex;align-items:center;gap:12px;transition:opacity 240ms var(--ease),transform 240ms var(--ease)}
+.pill.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.pill svg{width:32px;height:32px}
+#newer{top:236px}
+/* above the pile: the total and what it counts, so the number sits with its flowers; flowers scroll under it */
+.ghead{position:absolute;left:0;right:0;top:0;height:220px;background:var(--pearl);padding:40px 40px 0;display:flex;align-items:flex-start;gap:28px}
+.gtxt{font-size:34px;line-height:1.25;color:var(--raven);padding-top:22px;pointer-events:none}
+.gtxt b{display:block;font-weight:700;color:var(--nightfall)}
+/* the total rolls like a counter: each digit is a column of 0-9 twice, slid up to the right one */
+.total{display:flex;font-family:var(--serif);font-size:144px;color:var(--nightfall);height:1.1em;overflow:hidden;font-variant-numeric:tabular-nums}
+.dg{display:block;height:1.1em;overflow:hidden}
+.col{display:flex;flex-direction:column;transition:transform 720ms cubic-bezier(.34,1.45,.64,1)}
+.col span{display:block;height:1.1em;line-height:1.1em;text-align:center}
+
+/* right: the question in big words, then the QR code low enough for everyone to reach */
+.panel{width:640px;height:1080px;background:var(--dawn);display:flex;flex-direction:column;padding:72px 64px 64px}
+.ask{font-family:var(--serif);font-weight:400;font-size:72px;line-height:1.1;color:var(--nightfall);margin:0;hyphens:none}
+.why{font-size:30px;line-height:1.4;color:var(--raven);margin-top:24px}
+.qrcard{margin-top:auto;background:var(--pearl);border-radius:32px;padding:36px 40px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
+.qrcard .qr{width:220px;height:220px;flex:none}
+.qrcard .qr svg{width:100%;height:100%;display:block}
+.qrcard .cta{font-size:30px;line-height:1.3;font-weight:700;color:var(--nightfall)}
+@media (prefers-reduced-motion:reduce){.col{transition:none}}
+
+/* side panel for reviewers, outside the screen */
+.side{width:300px;font-size:14px;line-height:1.5}
+.side h2{font-family:var(--serif);font-weight:400;font-size:22px;margin:0 0 8px}
+.side p{margin:0 0 12px}
+.side .seg{display:flex;flex-direction:column;gap:6px;margin:8px 0 16px}
+.side .seg button{border:1px solid var(--arroyo);background:var(--pearl);border-radius:10px;padding:8px 12px;text-align:left;font-size:13.5px}
+.side .seg button[aria-pressed="true"]{background:var(--nightfall);color:var(--pearl);border-color:var(--nightfall)}
+@media (max-width:1100px){.side{display:none}}
+
+.wallview svg{display:block;width:min(calc(100vw - 420px),calc((100vh - 80px) * 1.43));height:auto}
+@media (max-width:1100px){.wallview svg{width:calc(100vw - 40px)}}
+@media (prefers-reduced-motion:reduce){.pill{transition:none}}
+</style>
+</head>
+<body>
+<div class="tv" id="tv">
+  <div class="wrap"><div class="screen">
+    <div class="garden" id="garden">
+      <canvas id="cv" width="1280" height="1080" aria-label="Community garden. Each flower is one woman."></canvas>
+      <div class="ghead">
+        <div class="total" id="total" role="img" aria-label="0"></div>
+        <div class="gtxt"><b id="gtitle">women in Kern County</b><span id="sub">learned about mammograms</span></div>
+      </div>
+      <button class="pill" id="newer" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>New flowers</button>
+    </div>
+    <div class="panel">
+      <h1 class="ask">While your kids get their checkups, do you need a mammogram?</h1>
+      <div class="why">Women 40 and older need one every 1 to 2 years.</div>
+      <div class="qrcard">
+        <div class="qr" id="qr"></div>
+        <div class="cta">Scan to learn more</div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<div class="wallview" aria-label="装在墙上的样子">
+  <svg viewBox="0 0 1200 700" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+    <rect x="0" y="0" width="1200" height="660" fill="#F4F1EC"/>
+    <rect x="0" y="660" width="1200" height="40" fill="#DCD6CC"/>
+    <g id="wallTv"></g>
+  </svg>
+</div>
+
+<aside class="side">
+  <h2>儿科候诊室墙上的大屏幕</h2>
+  <p>65 寸横放的触摸屏，装在儿科诊所候诊室的墙上。妈妈们带孩子来看病时在这里等。屏幕只让她扫码，问题在手机上问。用手指或鼠标上下拖动花园。</p>
+  <div class="seg" role="group" aria-label="看哪一个">
+    <button type="button" data-view="tv" aria-pressed="true">屏幕</button>
+    <button type="button" data-view="wall" aria-pressed="false">装在墙上的样子</button>
+  </div>
+  <p><b>模拟后台收到的消息</b></p>
+  <div class="seg">
+    <button type="button" id="sChurch">有人扫了码</button>
+    <button type="button" id="sMine">她刚扫完码（回到最上面，看花掉下来）</button>
+    <button type="button" id="sMany">一下来了 20 个人</button>
+  </div>
+  <p>每朵花代表一位扫码了解过乳腺检查的女性，随机用 7 种花样中的一种。新的花掉下来，弹几下，可能弹到旁边的空位上，碰到的花会晃一下。左边每条线是一次记录：日期和当时的人数。</p>
+</aside>
+
+<script>
+const NIGHT="#1D2567",NOVA="#9FAFF8",DAWN="#FCE9DA",SOLARA="#F0FDB5",PEARL="#FFFFFF",STONE="#6A6A6A",ARROYO="#ECE8CD";
+const GREY=STONE,RULE="rgba(29,37,103,.12)";
+const SERIF='Georgia, "Times New Roman", serif',SANS='"Helvetica Neue", Helvetica, Arial, sans-serif';
+const W=1280,H=1080,FS=96,GAP=100,ROW=84,HEAD=280,LEFT=240;
+const PER=Math.floor((W-LEFT-24)/GAP);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* fit the screen to the browser */
+function fit(){const side=innerWidth>1100?348:0;const k=Math.min((innerWidth-side-80)/1960,(innerHeight-80)/1120);document.documentElement.style.setProperty("--k",k.toFixed(4));}
+addEventListener("resize",fit);fit();
+
+/* seeded random so the history pile looks the same every load */
+const rnd=k=>{let x=(k+1)*2654435761%4294967296;x=Math.imul(x^(x>>>13),1274126177)>>>0;return (x%1000)/1000;};
+
+/* the 7 flower variations from assets/shapes; each woman gets one at random */
+const SHAPES=["var-nova-daisy","var-solara-bloom","var-neura-star","var-raven-butterfly","var-helix-quatrefoil","var-helix-star","var-chroma-clover"];
+const SPR=SHAPES.map(n=>{const im=new Image();im.src=`../assets/shapes/${n}.svg`;return im;});
+
+/* two piles, each with its own history, records and scroll position */
+function pile(n,records,seed){const f=[];for(let k=0;k<n;k++)f.push({shape:Math.floor(rnd(k+seed)*SHAPES.length),t:-1e9});return {flowers:f,records,s:0,v:0,orders:[]};}
+const piles={learned:pile(222,[["Oct 10",90],["Nov 12",195]],1234)};
+const SUB={learned:"learned about mammograms"};
+const TITLE={learned:"women in Kern County"};
+let cur="learned",P=piles.learned;
+
+/* layout: newest on top, flower k sits in row floor(k / PER) counted from the bottom */
+const order=r=>{const o=[...Array(PER).keys()];return o.sort((a,b)=>rnd(r*97+a)-rnd(r*97+b));};
+const rows=()=>Math.ceil(P.flowers.length/PER);
+const CH=()=>HEAD+rows()*ROW+FS+24;
+function pos(k){const r=Math.floor(k/PER);P.orders[r]=P.orders[r]||order(r);
+  return {x:LEFT+P.orders[r][k%PER]*GAP+(r%2?GAP/2:0)+(rnd(k+300)-.5)*8,y:CH()-24-FS-r*ROW+(rnd(k+600)-.5)*8,rot:rnd(k+900)*Math.PI*2};}
+const lineY=k=>CH()-24-Math.floor(k/PER)*ROW-6;
+
+/* scrolling: 0 = top (newest). Finger tracks 1:1, then glides and settles. */
+let drag=null,lastTouch=performance.now();
+const kNow=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--k"));
+const maxS=()=>Math.max(0,CH()-H);
+const g=document.getElementById("garden");
+g.addEventListener("pointerdown",e=>{if(e.target.closest(".pill"))return;g.setPointerCapture(e.pointerId);drag={y:e.clientY,s:P.s,samples:[[performance.now(),e.clientY]]};P.v=0;lastTouch=performance.now();});
+g.addEventListener("pointermove",e=>{if(!drag)return;
+  let n=drag.s-(e.clientY-drag.y)/kNow();const m=maxS();if(n<0)n=n*.35;if(n>m)n=m+(n-m)*.35;P.s=n;
+  drag.samples.push([performance.now(),e.clientY]);if(drag.samples.length>6)drag.samples.shift();lastTouch=performance.now();});
+function end(){if(!drag)return;const a=drag.samples[0],b=drag.samples[drag.samples.length-1],dt=b[0]-a[0];P.v=dt>0?-(b[1]-a[1])/kNow()/dt*16:0;drag=null;}
+g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
+g.addEventListener("wheel",e=>{e.preventDefault();P.s=Math.min(maxS(),Math.max(0,P.s+e.deltaY));P.v=0;lastTouch=performance.now();},{passive:false});
+function toTop(){P.v=0;const from=P.s,t0=performance.now(),me=P;const step=t=>{const p=Math.min(1,(t-t0)/600),e=1-Math.pow(1-p,3);me.s=from*(1-e);if(p<1&&!drag)requestAnimationFrame(step);};requestAnimationFrame(step);}
+newer.onclick=toTop;
+
+
+
+/* adding a flower: if someone is looking further down, keep their view still and offer a way back up */
+function add(name,mine){const Q=piles[name],before=Math.ceil(Q.flowers.length/PER);
+  Q.flowers.push({shape:Math.floor(Math.random()*SHAPES.length),t:performance.now(),fall:reduce?null:{y:null,vy:0,hits:0}});
+  if(Math.ceil(Q.flowers.length/PER)>before&&Q.s>0)Q.s+=ROW;
+  if(Q===P&&P.s>40)newer.classList.add("on");counts();}
+function counts(){setTotal(P.flowers.length);sub.textContent=SUB[cur];gtitle.textContent=TITLE[cur];}
+
+/* rolling counter: a digit that goes up rolls forward, so 9 rolls on to 0 */
+let shown=0;
+function setTotal(n){const s=String(n),up=n>shown;shown=n;total.setAttribute("aria-label",n);
+  if(total.children.length!==s.length){total.innerHTML=[...s].map(()=>`<span class="dg"><span class="col">${[...Array(20).keys()].map(d=>`<span>${d%10}</span>`).join("")}</span></span>`).join("");void total.offsetWidth;}
+  [...total.children].forEach((dg,i)=>{const col=dg.firstChild,d=+s[i],was=dg.d??0;
+    let to=d;if(up&&d<was)to=d+10;
+    col.style.transitionDelay=reduce?"0ms":((s.length-1-i)*70)+"ms";col.style.transform=`translateY(${-to*1.1}em)`;dg.d=d;
+    if(to>=10)col.addEventListener("transitionend",()=>{col.style.transition="none";col.style.transform=`translateY(${-d*1.1}em)`;void col.offsetWidth;col.style.transition="";},{once:true});});}
+counts();
+
+/* one record label in the left column: the date and how many women there were by then */
+function record(y,date,n,prev){
+  cx.textBaseline="top";cx.fillStyle=NIGHT;cx.font=`700 32px ${SANS}`;cx.fillText(date,32,y+16);
+  cx.fillStyle="#191919";cx.font=`30px ${SANS}`;cx.fillText(n+" women",32,y+56);}
+
+/* drawing */
+const cv=document.getElementById("cv"),cx=cv.getContext("2d");
+/* a new flower falls in, bounces a few times, and nudges the flowers it lands next to */
+const GRAV=5200,BOUNCE=.38,KNOCK=1.35;let last=0;
+function knock(k,now,v,px,py){const from=Math.max(0,k-PER*2);
+  for(let j=from;j<k;j++){const q=pos(j),dx=q.x-px,dy=q.y-py;
+    if(Math.abs(dx)<GAP*KNOCK&&Math.abs(dy)<ROW*KNOCK)P.flowers[j].jig={t:now,dir:Math.sign(dx)||1,amp:Math.min(18,v/180)};}}
+function frame(now){const dt=Math.min(.033,(now-(last||now))/1000);last=now;
+  if(!drag){P.s+=P.v;P.v*=0.94;if(Math.abs(P.v)<.05)P.v=0;const m=maxS();
+    if(P.s<0){P.s+=(0-P.s)*.18;P.v=0;}else if(P.s>m){P.s+=(m-P.s)*.18;P.v=0;}}
+  const s=P.s;
+  if(s<20)newer.classList.remove("on");
+  cx.clearRect(0,0,W,H);
+  const top=s;
+  /* flowers */
+  /* it first lands 1 to 2 places to the side of its spot, then hops over to it on the bounces, turning as it rolls */
+  P.flowers.forEach((f,k)=>{const p=pos(k);let x=p.x,y=p.y,rot=p.rot;
+    const F=f.fall;if(F){
+      if(F.y===null){F.y=Math.min(-FS,(top-FS*1.5)-p.y);const side=Math.random()<.5?-1:1,d=GAP*(1+Math.random());
+        F.x=Math.max(LEFT,Math.min(W-FS-24,p.x+side*d))-p.x;F.vx=0;}
+      F.vy+=GRAV*dt;F.y+=F.vy*dt;F.x+=F.vx*dt;
+      if(F.y>=0){F.y=0;
+        if(F.vy>260){knock(k,now,F.vy,p.x+F.x,p.y);F.spin=(rnd(k+1200)-.5)*.6;F.hit=now;F.vy=-F.vy*BOUNCE;F.hits++;
+          const air=2*-F.vy/GRAV,to=F.hits===1?F.x*.3:0;F.vx=(to-F.x)/air;}
+        else{F.vy=0;F.vx=0;F.x*=.75;if(Math.abs(F.x)<.5)f.fall=null;}}
+      x+=F.x;y+=F.y;rot+=F.x/(FS/2);if(F.hit){const t=(now-F.hit)/1000;rot+=F.spin*Math.exp(-t*4)*Math.sin(t*14);}}
+    if(f.jig){const t=(now-f.jig.t)/1000;if(t>.9)f.jig=null;else{const o=f.jig.amp*Math.exp(-t*5)*Math.sin(t*26);x+=f.jig.dir*o*.5;y+=Math.abs(o)*.6;rot+=o*.012;}}
+    if(y-top>H||y-top<-FS*1.5)return;
+    cx.save();cx.translate(x+FS/2,y-top+FS/2);cx.rotate(rot);cx.drawImage(SPR[f.shape],-FS/2,-FS/2,FS,FS);cx.restore();});
+  /* records: a line across where each record ends, its label in the left column */
+  cx.fillStyle=PEARL;cx.fillRect(0,0,LEFT-12,H);
+  P.records.forEach(([date,n],i)=>{const y=lineY(n)-top;if(y<-150||y>H)return;
+    cx.fillStyle=RULE;cx.fillRect(32,y,W-64,2);record(y,date,n);});
+  /* today's total is in the header above the pile, so the column only marks earlier records */
+  /* scroll bar */
+  const mm=maxS();if(mm>0){const h=Math.max(64,H*H/CH());cx.fillStyle="#D9D4CB";cx.beginPath();cx.roundRect(W-12,8+(H-16-h)*Math.min(1,Math.max(0,s/mm)),6,h,3);cx.fill();}
+  requestAnimationFrame(frame);}
+Promise.all(SPR.map(im=>im.decode().catch(()=>{}))).then(()=>requestAnimationFrame(frame));
+
+/* QR code leads to the phone guide, tagged with the place only.
+   Drawn from the module grid: round dots, rounded corner squares, and the Nova Daisy in the middle.
+   Error correction Q keeps it readable with the centre covered (the daisy covers about 5% of the code). */
+function drawQR(el,url){
+  const q=qrcode(0,"Q");q.addData(url);q.make();const n=q.getModuleCount(),c=n/2;
+  const finder=(r,cc)=>(r<7&&cc<7)||(r<7&&cc>=n-7)||(r>=n-7&&cc<7);
+  const hole=(r,cc)=>Math.hypot(r+.5-c,cc+.5-c)<n*.13;
+  let s="";
+  for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(q.isDark(r,cc)&&!finder(r,cc)&&!hole(r,cc))s+=`<circle cx="${cc+.5}" cy="${r+.5}" r=".42"/>`;
+  for(const [x,y] of [[0,0],[n-7,0],[0,n-7]])s+=`<rect x="${x+.5}" y="${y+.5}" width="6" height="6" rx="1.8" fill="none" stroke="${NIGHT}" stroke-width="1"/><rect x="${x+2}" y="${y+2}" width="3" height="3" rx=".9"/>`;
+  const d=n*.22;s+=`<image href="../assets/shapes/var-nova-daisy.svg" x="${c-d/2}" y="${c-d/2}" width="${d}" height="${d}"/>`;
+  el.innerHTML=`<svg viewBox="0 0 ${n} ${n}" fill="${NIGHT}" role="img" aria-label="QR code">${s}</svg>`;}
+drawQR(qr,"https://trusted-connections-guide.netlify.app/prototype/");
+
+sChurch.onclick=()=>add("learned");
+sMine.onclick=()=>{toTop();setTimeout(()=>add("learned"),reduce?0:300);};
+sMany.onclick=()=>{for(let i=0;i<20;i++)setTimeout(()=>add("learned"),i*180);};
+
+/* the wall drawing: 3 px per cm, floor at y = 660 */
+const Y=cm=>660-3*cm;
+function wall(){const tvX=330,tvW=143.9*3,bot=90,top=171;
+  const line=(cm,label,col)=>`<line x1="70" x2="1190" y1="${Y(cm)}" y2="${Y(cm)}" stroke="${col}" stroke-width="2"/><text x="66" y="${Y(cm)+6}" text-anchor="end" font-size="15" fill="#191919">${cm} cm</text><text x="1190" y="${Y(cm)-6}" font-size="15" fill="${GREY}" text-anchor="end">${label}</text>`;
+  /* QR sits about 701 to 921 px down the screen */
+  const qrTop=top-701/1080*80.9;
+  let h="";
+  h+=`<rect x="${tvX-6}" y="${Y(top)-6}" width="${tvW+12}" height="${(top-bot)*3+12}" rx="6" fill="none" stroke="#1E1E1E" stroke-width="6"/>`;
+  h+=`<rect x="${tvX+tvW*1280/1920}" y="${Y(top)}" width="${tvW*640/1920}" height="${(top-bot)*3}" fill="${DAWN}" opacity=".85"/>`;
+  h+=`<rect x="${tvX}" y="${Y(122)}" width="${tvW}" height="${Y(bot)-Y(122)}" fill="${SOLARA}" opacity=".75"/>`;
+  for(let i=0;i<99;i++){const x=tvX+14+(i%9)*31+(Math.floor(i/9)%2?12:0),y=Y(bot)-12-Math.floor(i/9)*21.5;h+=`<image href="../assets/shapes/${SHAPES[Math.floor(rnd(i+77)*SHAPES.length)]}.svg" x="${x-12}" y="${y-12}" width="24" height="24"/>`;}
+  const qx=tvX+tvW*1490/1920,qs=tvW*220/1920;
+  h+=`<rect x="${qx}" y="${Y(qrTop)}" width="${qs}" height="${qs}" fill="#191919"/>`;
+  h+=`<text x="${tvX+tvW*40/1920}" y="${Y(top)+34}" font-family="Georgia" font-size="28" fill="${NIGHT}">222</text>`;
+  h+=line(171,"Top of screen","#BDB6AA")+line(150,"Standing eye level: the total goes here",NOVA)+line(122,"Highest point reachable from a wheelchair",NOVA)+line(90,"Bottom of screen","#BDB6AA");
+  h+=`<text x="1190" y="${Y(106)+5}" text-anchor="end" font-size="15" font-weight="700" fill="${NIGHT}">Everyone can reach the yellow band</text><text x="1190" y="${Y(106)+25}" text-anchor="end" font-size="15" fill="${NIGHT}">The QR code goes here</text>`;
+    /* standing woman, 162 cm */
+  const px=200;h+=`<g fill="#C9C4BB"><circle cx="${px}" cy="${Y(151)}" r="30"/><rect x="${px-26}" y="${Y(138)}" width="52" height="${(138-82)*3}" rx="22"/><rect x="${px-22}" y="${Y(84)}" width="18" height="${84*3}" rx="8"/><rect x="${px+4}" y="${Y(84)}" width="18" height="${84*3}" rx="8"/>
+    <rect x="${px+14}" y="${Y(132)}" width="16" height="${(132-100)*3}" rx="8" transform="rotate(-38 ${px+22} ${Y(132)})"/></g>`;
+  h+=`<text x="${px}" y="${Y(0)+28}" text-anchor="middle" font-size="15" fill="#191919">Standing, 162 cm</text>`;
+  /* wheelchair user */
+  const wx=830;h+=`<g fill="#C9C4BB"><circle cx="${wx}" cy="${Y(122)}" r="28"/><rect x="${wx-24}" y="${Y(110)}" width="48" height="${(110-58)*3}" rx="20"/><rect x="${wx-70}" y="${Y(62)}" width="70" height="20" rx="8"/><rect x="${wx-78}" y="${Y(62)}" width="18" height="${(62-10)*3}" rx="8"/>
+    <rect x="${wx-38}" y="${Y(104)}" width="16" height="${(104-82)*3}" rx="8" transform="rotate(40 ${wx-30} ${Y(104)})"/></g>
+    <circle cx="${wx+4}" cy="${Y(30)}" r="88" fill="none" stroke="#9E978B" stroke-width="8"/>`;
+  h+=`<text x="${wx}" y="${Y(0)+28}" text-anchor="middle" font-size="15" fill="#191919">Wheelchair user</text>`;
+  h+=`<text x="${tvX+tvW/2}" y="${Y(top)-20}" text-anchor="middle" font-size="16" fill="#191919">65-inch screen, landscape: 143.9 × 80.9 cm</text>`;
+  wallTv.innerHTML=h;}
+wall();
+
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{document.body.classList.toggle("wall",b.dataset.view==="wall");
+  document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+</script>
+</body>
+</html>
