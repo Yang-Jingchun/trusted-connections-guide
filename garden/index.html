@@ -62,7 +62,7 @@ body.wall .wallview{display:block}
 .ask small{display:block;font-size:44px;line-height:1.2;margin-bottom:12px;text-wrap:balance}
 .why{font-size:38px;line-height:1.35;color:var(--raven);margin-top:28px}
 .qrcard{margin-top:auto;background:var(--pearl);border-radius:32px;padding:36px 40px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
-.qrcard .qr{width:220px;height:220px;flex:none}
+.qrcard .qr{width:300px;height:300px;flex:none}
 .qrcard .qr svg{width:100%;height:100%;display:block}
 .qrcard .cta{font-size:30px;line-height:1.3;font-weight:700;color:var(--nightfall)}
 @media (prefers-reduced-motion:reduce){.col{transition:none}}
@@ -272,14 +272,14 @@ sMany.onclick=()=>{for(let i=0;i<20;i++)setTimeout(()=>add("learned"),i*180);};
 const Y=cm=>660-3*cm;
 function wall(){const tvX=330,tvW=143.9*3,bot=90,top=171;
   const line=(cm,label,col)=>`<line x1="70" x2="1190" y1="${Y(cm)}" y2="${Y(cm)}" stroke="${col}" stroke-width="2"/><text x="66" y="${Y(cm)+6}" text-anchor="end" font-size="15" fill="#191919">${cm} cm</text><text x="1190" y="${Y(cm)-6}" font-size="15" fill="${GREY}" text-anchor="end">${label}</text>`;
-  /* QR sits about 701 to 921 px down the screen */
-  const qrTop=top-701/1080*80.9;
+  /* QR sits about 621 to 921 px down the screen */
+  const qrTop=top-621/1080*80.9;
   let h="";
   h+=`<rect x="${tvX-6}" y="${Y(top)-6}" width="${tvW+12}" height="${(top-bot)*3+12}" rx="6" fill="none" stroke="#1E1E1E" stroke-width="6"/>`;
   h+=`<rect x="${tvX+tvW*1280/1920}" y="${Y(top)}" width="${tvW*640/1920}" height="${(top-bot)*3}" fill="${DAWN}" opacity=".85"/>`;
   h+=`<rect x="${tvX}" y="${Y(122)}" width="${tvW}" height="${Y(bot)-Y(122)}" fill="${SOLARA}" opacity=".75"/>`;
   for(let i=0;i<99;i++){const x=tvX+14+(i%9)*31+(Math.floor(i/9)%2?12:0),y=Y(bot)-12-Math.floor(i/9)*21.5;h+=`<image href="../assets/shapes/${SHAPES[Math.floor(rnd(i+77)*SHAPES.length)]}.svg" x="${x-12}" y="${y-12}" width="24" height="24"/>`;}
-  const qx=tvX+tvW*1490/1920,qs=tvW*220/1920;
+  const qx=tvX+tvW*1450/1920,qs=tvW*300/1920;
   h+=`<rect x="${qx}" y="${Y(qrTop)}" width="${qs}" height="${qs}" fill="#191919"/>`;
   h+=`<text x="${tvX+tvW*40/1920}" y="${Y(top)+34}" font-family="Georgia" font-size="28" fill="${NIGHT}">222</text>`;
   h+=line(171,"Top of screen","#BDB6AA")+line(150,"Standing eye level: the total goes here",NOVA)+line(122,"Highest point reachable from a wheelchair",NOVA)+line(90,"Bottom of screen","#BDB6AA");
