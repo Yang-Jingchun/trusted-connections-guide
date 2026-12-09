@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F0FDB5">
 <title>Trusted Connections v30</title>
 <link rel="stylesheet" href="../tokens-v0.3.css">
 <style>
@@ -890,6 +891,7 @@ button:focus:not(:focus-visible),summary:focus:not(:focus-visible){outline:none}
    (clear over the coloured top, white once the page scrolls), and the white tab bar runs to the bottom edge */
 @media (max-width:500px){
   html,body{background:var(--pearl)}
+  .device{background:var(--top-tint,var(--pearl))}
   .device{position:fixed;inset:0;height:auto}
   .status{display:block;height:env(safe-area-inset-top,0px);padding:0}
   .status>*{display:none}
@@ -1458,6 +1460,22 @@ document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>setTheme(b.datas
    setTimeout(()=>toast("Picked up from the clinic screen"),o>=0?900:400);
    history.replaceState(null,"",location.pathname);
  }else renderHome();}
+
+// on a real phone the browser colours the strip under the clock from the top of the page,
+// so keep that colour equal to whatever is showing at the top right now
+(()=>{
+  if(!matchMedia("(max-width:500px)").matches)return;
+  const meta=document.querySelector('meta[name="theme-color"]');let q=0;
+  const clear=c=>!c||c==="transparent"||/rgba\(.*,\s*0\)$/.test(c);
+  const sync=()=>{q=0;const dev=$("device");let el=document.elementFromPoint(innerWidth/2,2),c="";
+    while(el&&el!==dev&&el!==document.body){const b=getComputedStyle(el).backgroundColor;if(!clear(b)){c=b;break}el=el.parentElement}
+    c=c||getComputedStyle(document.body).getPropertyValue("--pearl");
+    document.documentElement.style.setProperty("--top-tint",c);meta.content=c};
+  const soon=()=>{if(!q)q=requestAnimationFrame(sync)};
+  document.addEventListener("scroll",soon,{capture:true,passive:true});
+  new MutationObserver(()=>{soon();setTimeout(sync,400)}).observe($("device"),{subtree:true,attributes:true,attributeFilter:["class"]});
+  addEventListener("resize",soon);sync();
+})();
 </script>
 </body>
 </html>
